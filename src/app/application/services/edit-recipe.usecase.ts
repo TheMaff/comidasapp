@@ -10,7 +10,7 @@ export class EditRecipe {
         const recipe = await this.dishes.getById(id);
         return recipe?.ownerId === ownerId ? recipe : null;
     }
-    async save(ownerId: string, id: string, fields: Pick<CreateDishDTO,'name'|'servings'|'ingredients'|'steps'>) {
+    async save(ownerId: string, id: string, fields: Pick<CreateDishDTO,'name'|'servings'|'ingredients'|'steps'|'iconId'>) {
         const recipe = await this.get(ownerId,id);
         if (!recipe) throw new Error('Receta no disponible.');
         await this.dishes.update(Dish.fromPrimitives({ ...recipe.toPrimitives(), ...fields }));

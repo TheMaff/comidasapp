@@ -10,6 +10,7 @@ import { addCalendarDays, calendarDayCount, localDay } from '../../../../domain/
 import { AssignPlannedDish } from '../../../../application/services/assign-planned-dish.usecase';
 import { operationError } from '../../../../application/services/operation-error';
 import { MealPlan, isHomeLunch } from '../../../../domain/entities/meal-plan';
+import { foodIconUrl, recipeIcon } from '../../../../domain/catalog/recipe-icons';
 import { describeServings } from '../../../../domain/catalog/meal-variants';
 import { preparationsForPlan } from '../../../../domain/catalog/plan-preparations';
 import { AuthService } from '../../../../services/auth.service';
@@ -20,6 +21,7 @@ interface TodayLunch {
   days: number;
   date: string;
   name: string;
+  image: string;
   atHome: boolean;
   eatingOut: boolean;
   steps: string[];
@@ -112,6 +114,7 @@ export class DashboardComponent {
     const today: TodayLunch | null = assignedToday ? {
       planId:plan.id, start:plan.startDate, days:totalDays, date,
       name:recipe?.name ?? 'Receta no disponible',
+      image:foodIconUrl(recipeIcon(recipe?.name,recipe?.iconId).id),
       atHome:isHomeLunch(assignedToday), eatingOut:!!assignedToday.eatingOut,
       steps:Array.isArray(recipe?.steps) ? recipe.steps.filter(step => typeof step === 'string') : [],
       variants:recipe && assignedToday.memberServings

@@ -1,3 +1,4 @@
+import { foodIconUrl, recipeIcon } from '../../../../domain/catalog/recipe-icons';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -28,6 +29,7 @@ export class DishesListComponent {
   private listDishesUC = inject(ListUserDishes);
   private auth = inject(AuthService);
 
+  iconFor(name: string, id: string | null) { return foodIconUrl(recipeIcon(name,id).id); }
   displayedColumns = ['name', 'servings', 'actions'];
 
   // 2. Estado Reactivo: Señal para el loading

@@ -264,3 +264,11 @@ hoy. Si el plan cambia, **Hoy comemos fuera** excluye ese almuerzo del resumen y
 la compra; **Deshacer** recupera las variantes y cantidades anteriores. La
 tarjeta «Qué conviene adelantar» usa las preparaciones de los próximos siete
 días y prioriza las que se usan en más de un día. El domingo se muestra primero.
+
+### Íconos de recetas
+
+El ícono es opcional. Al crear o editar una receta se puede usar la sugerencia por
+nombre, fijar el plato genérico o elegir uno de los íconos de comida. La elección
+se muestra en Mis recetas, en el calendario móvil y en Inicio. Guardamos un
+identificador local, no una URL; los SVG están incluidos en la app.
+Íconos de [OpenMoji](https://openmoji.org/), [CC BY-SA 4.0](src/assets/food-icons/LICENSE-OpenMoji.txt).

@@ -13,6 +13,11 @@
                     <span class="mesa-kicker">LA MESA DE HOY</span>
                     <p class="mesa-date">{{ todayDate | date:'EEEE d MMMM':'+0000':'es-CL' }}</p>
                 </div>
+                @if (view().today?.atHome) {
+                    <span class="mesa-illustration mesa-dish-icon">
+                        <img [src]="view().today?.image" alt="" width="80" height="80">
+                    </span>
+                } @else {
                 <svg class="mesa-illustration" aria-hidden="true" viewBox="0 0 120 116" role="presentation">
                     <path d="M14 72c-5 0-9-9-8-18 .6-9 4-17 9-17l5 1v31z" fill="#a45138"></path>
                     <circle cx="68" cy="59" r="44" fill="#fff6e8" stroke="#b76745" stroke-width="1.4"></circle>
@@ -21,6 +26,7 @@
                     <path d="M89 66c7 1 9 7 5 13-6-2-7-6-5-13zM47 38c1-5 7-6 14-4-5 6-8 6-14 4zM65 85c7-1 10-8 9-12-7 1-10 5-9 12z" fill="#596541"></path>
                     <path d="M107 16l5-2m-4 12 7 1M40 98l-3 6m-6-11-4 3" fill="none" stroke="#a45138" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
+                }
                 @if (view().today; as lunch) {
                     @if (lunch.eatingOut) {
                         <h2>Hoy comemos fuera</h2>

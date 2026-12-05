@@ -1,3 +1,4 @@
+import { FOOD_ICONS, foodIconUrl, recipeIcon, knownFoodIcon, type FoodIconId } from '../../../../domain/catalog/recipe-icons';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -36,6 +37,7 @@ import { AuthService } from '../../../../services/auth.service';
     MatSnackBarModule
   ],
   templateUrl: './dishes-create.component.html',
+  styleUrls: ['./dishes-create.component.scss'],
 })
 export class DishCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -56,10 +58,17 @@ export class DishCreateComponent implements OnInit {
   removing = signal(false);
   removeError = signal('');
   showPreparations = signal(false);
+  showIconPicker = signal(false);
+  readonly foodIcons = FOOD_ICONS;
+  readonly iconUrl = foodIconUrl;
+  get chosenIcon() { return this.form.controls.iconId.value; }
+  get shownIcon() { return recipeIcon(this.form.controls.name.value,this.chosenIcon); }
+  chooseIcon(id: FoodIconId | null) { this.form.controls.iconId.setValue(id); }
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     servings: [4, [Validators.required, Validators.min(1)]],
+    iconId: this.fb.control<FoodIconId | null>(null),
     // Ingredientes (FormArray)
     ingredients: this.fb.array([this.newIngredient()]),
     // Pasos (FormArray)
@@ -79,7 +88,7 @@ export class DishCreateComponent implements OnInit {
         return;
       }
       this.editing = dish;
-      this.form.patchValue({ name: dish.name, servings: dish.servings });
+      this.form.patchValue({ name: dish.name, servings: dish.servings, iconId:knownFoodIcon(dish.iconId) });
       this.ingredients.clear();
       for (const item of dish.ingredients) this.ingredients.push(this.newIngredient(item));
       this.showPreparations.set(dish.ingredients.some(item => typeof item?.preparation === 'string' && !!item.preparation.trim()));
@@ -147,7 +156,7 @@ export class DishCreateComponent implements OnInit {
       const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean)));
       const fields = this.form.getRawValue();
       const data = {
-        ownerId: user.uid, name: fields.name!, servings: fields.servings!,
+        ownerId: user.uid, name: fields.name!, servings: fields.servings!, iconId:knownFoodIcon(fields.iconId),
         ingredients: fields.ingredients.map(({preparation, ...item}) => {
           const label = preparation.trim().replace(/\s+/g, ' ');
           return label ? {...item, preparation: label} : item;

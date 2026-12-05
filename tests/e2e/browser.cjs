@@ -277,6 +277,45 @@ async function flow(browser, base) {
     await page.setViewportSize({width:1280,height:720});
     await page.getByRole('heading',{name:/Mes:/}).first().waitFor();
     assert.equal(await nav.isVisible(),false);
+
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/dishes/new');
+    const preview = page.locator('[data-icon-preview]');
+    assert.match(await preview.getAttribute('src'), /food-icons\/plate\.svg$/);
+    await page.getByPlaceholder('Ej: Lentejas con chorizo').fill('Fideos con boloñesa');
+    assert.match(await preview.getAttribute('src'), /food-icons\/pasta\.svg$/);
+    await nav.getByRole('link',{name:'Inicio'}).click();
+    const heroIcon = table.locator('.mesa-dish-icon img');
+    await heroIcon.waitFor();
+    assert.match(await heroIcon.getAttribute('src'), /food-icons\/pasta\.svg$/);
+    await heroIcon.evaluate(img => img.decode());
+    if (process.env.COMIDAS_ICON_HOME) await page.screenshot({path:process.env.COMIDAS_ICON_HOME});
+
+    await nav.getByRole('link',{name:'Recetas'}).click();
+    const pastaRow = page.getByRole('row',{name:/Fideos: boloñesa o nuggets/});
+    await pastaRow.getByRole('link',{name:'Editar'}).click();
+    await page.getByRole('button',{name:'Cambiar ícono',exact:true}).click();
+    const picker = page.getByRole('group',{name:'Opciones de ícono'});
+    const pickerLayout = await picker.locator('.meal-icon-grid').evaluate(grid => getComputedStyle(grid).display);
+    assert.equal(pickerLayout,'grid');
+    await picker.getByRole('button',{name:'Pollo',exact:true}).click();
+    assert.match(await preview.getAttribute('src'), /food-icons\/chicken\.svg$/);
+    if (process.env.COMIDAS_ICON_PICKER) {
+        await page.getByRole('region',{name:'Ícono de la receta'}).scrollIntoViewIfNeeded();
+        await page.getByRole('region',{name:'Ícono de la receta'}).locator('img')
+            .evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+        await page.screenshot({path:process.env.COMIDAS_ICON_PICKER});
+    }
+    await page.getByRole('button',{name:'Guardar Receta'}).click();
+    await page.waitForURL('**/dishes');
+    assert.match(await pastaRow.locator('img').getAttribute('src'), /food-icons\/chicken\.svg$/);
+    await nav.getByRole('link',{name:'Calendario'}).click();
+    await lunchCard.waitFor();
+    assert.match(await lunchCard.locator('img').getAttribute('src'), /food-icons\/chicken\.svg$/);
+    await nav.getByRole('link',{name:'Inicio'}).click();
+    await heroIcon.waitFor();
+    assert.match(await heroIcon.getAttribute('src'), /food-icons\/chicken\.svg$/);
+    await heroIcon.evaluate(img => img.decode());
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

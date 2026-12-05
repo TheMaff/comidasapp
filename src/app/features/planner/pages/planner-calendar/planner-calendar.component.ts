@@ -11,6 +11,7 @@ import { AssignPlannedDish, MAX_PLAN_DAYS, ServingSelectionError } from 'src/app
 import { addCalendarDays, calendarDayCount, calendarMonthEnd, calendarMonths, isCalendarDay, localDay } from 'src/app/domain/value-objects/calendar-day';
 
 import { AuthService } from 'src/app/services/auth.service';
+import { foodIconUrl, recipeIcon } from 'src/app/domain/catalog/recipe-icons';
 import { EATING_OUT, NO_LUNCH, describeServings } from 'src/app/domain/catalog/meal-variants';
 import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
 import { ConfirmActionComponent } from 'src/app/shared/confirm-action/confirm-action.component';
@@ -81,6 +82,7 @@ export class PlannerCalendarComponent {
         ? describeServings(dish,servings,data.dishesMap).map(({label,count}) => count + ' ' + label).join(' · ') : '';
       const name = this.getDishName(date,data.plan,data.dishesMap);
       return {date,name:name === '—' ? 'Sin almuerzo planificado' : name,
+        icon:dish && name !== EATING_OUT && name !== NO_LUNCH ? foodIconUrl(recipeIcon(dish.name,dish.iconId).id) : null,
         portions, today:date === today, past:date < today};
     });
     return {index,last,days,first,end:dates[dates.length - 1]};

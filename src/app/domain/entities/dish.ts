@@ -12,6 +12,7 @@ export interface DishProps {
     ownerId: string;
     name: string;
     servings: number;
+    iconId?: string | null;
     ingredients: Ingredient[];
     steps: string[];
     nutrition?: Nutrition;
@@ -31,6 +32,7 @@ export class Dish {
     get id(): string { return this.props.id; }
     get name(): string { return this.props.name; }
     get ownerId(): string { return this.props.ownerId; }
+    get iconId(): string | null { return typeof this.props.iconId === 'string' ? this.props.iconId : null; }
     get servings(): number { return this.props.servings; }
     get ingredients(): Ingredient[] { return Array.isArray(this.props.ingredients) ? [...this.props.ingredients] : []; } // Copia defensiva
     get steps(): string[] { return this.props.steps; }

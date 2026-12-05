@@ -64,6 +64,9 @@
                                 <button type="button" class="mobile-day" [class.mobile-today]="day.today"
                                     [attr.aria-current]="day.today ? 'date' : null" [disabled]="day.past"
                                     (click)="openDay(day.date,data)">
+                                    @if (day.icon) {
+                                        <img [src]="day.icon" alt="" width="36" height="36" class="mobile-meal-icon" loading="lazy">
+                                    }
                                     <span class="mobile-day-text">
                                         <span class="mobile-day-date">{{ day.date | date:'EEEE d MMM':'+0000':'es-CL' }}
                                             @if (day.today) { <strong>Hoy</strong> }

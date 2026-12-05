@@ -27,7 +27,10 @@
             </th>
             <td mat-cell *matCellDef="let r"
                 class="!border-b !border-border-muted px-4 py-3 text-sm font-medium text-fg-default">
-                {{ r.name }}
+                <span class="flex items-center gap-2">
+                    <img [src]="iconFor(r.name,r.iconId)" width="32" height="32" alt="" class="h-8 w-8 shrink-0" loading="lazy">
+                    <span>{{ r.name }}</span>
+                </span>
             </td>
         </ng-container>
 

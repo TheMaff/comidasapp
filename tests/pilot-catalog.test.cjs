@@ -107,3 +107,15 @@ test('agrupa tandas de recetas propias sin duplicar ingredientes ni contar ausen
     assert.equal(summary.ingredients.find(item => item.name === 'Fideos').amount,75);
     assert.equal(summary.batches.length,3);
 });
+
+test('elige, sugiere y recupera el ícono local de una receta', () => {
+    const {recipeIcon,foodIconUrl} = require('../.pilot-test/domain/catalog/recipe-icons');
+    assert.equal(recipeIcon('Lasaña de verduras').id,'pasta');
+    assert.equal(recipeIcon('Pechuga de pollo').id,'chicken');
+    assert.equal(recipeIcon('Sándwich de atún').id,'sandwich');
+    assert.equal(recipeIcon('Receta familiar').id,'plate');
+    assert.equal(recipeIcon('Fideos con boloñesa','pizza').id,'pizza');
+    assert.equal(recipeIcon('Fideos con boloñesa','plate').id,'plate');
+    assert.equal(recipeIcon('Fideos con boloñesa','../externo').id,'pasta');
+    assert.equal(foodIconUrl('plate'),'assets/food-icons/plate.svg');
+});

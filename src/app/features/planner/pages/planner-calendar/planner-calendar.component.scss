@@ -42,7 +42,8 @@
     width: 100%; padding: .65rem .8rem; text-align: left; border: 1px solid #e4dacb; border-radius: .85rem;
     color: #25382a; background: #fffdf7; box-shadow: 0 1px 2px #3e362012;
   }
-  .mobile-day-text { display: grid; gap: .12rem; min-width: 0; }
+  .mobile-meal-icon { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; }
+  .mobile-day-text { flex: 1 1 auto; display: grid; gap: .12rem; min-width: 0; }
   .mobile-day-date { font-size: .76rem; color: #665943; text-transform: capitalize; }
   .mobile-day-date strong {
     margin-left: .25rem; font-size: .7rem; color: #793820; background: #f6e4d6; border-radius: 1rem; padding: .12rem .4rem;

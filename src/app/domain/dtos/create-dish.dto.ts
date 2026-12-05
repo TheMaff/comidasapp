@@ -8,6 +8,7 @@ export interface CreateDishDTO {
     ownerId: string;
     name: string;
     servings: number;
+    iconId?: string | null;
     ingredients: Ingredient[];
     steps: string[];
     nutrition?: Nutrition;
