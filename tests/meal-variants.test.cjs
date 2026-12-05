@@ -76,3 +76,19 @@ test('editar la receta conserva las porciones normales y señala la variante que
     assert.equal(totals['Lechuga'], 40);
     assert.deepEqual(result.variantWarnings, [{date, name:pasta.name}]);
 });
+
+test('comer fuera excluye el día y deshacer recupera las variantes sin modificar la receta', () => {
+    const plan = newPlan();
+    const selections = [person('a','regular',salad.id), person('d','simple')];
+    plan.assignDish(date,pasta.id,selections);
+    const before = quantities(plan);
+    plan.setEatingOut(date,true);
+    assert.equal(plan.assignments[0].eatingOut,true);
+    assert.deepEqual(plan.assignments[0].memberServings,selections);
+    assert.deepEqual(plannedRecipeIds(plan),[]);
+    assert.deepEqual(quantities(plan),{});
+    plan.setEatingOut(date,false);
+    assert.equal(plan.assignments[0].eatingOut,undefined);
+    assert.deepEqual(plan.assignments[0].memberServings,selections);
+    assert.deepEqual(quantities(plan),before);
+});

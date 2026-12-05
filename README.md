@@ -256,3 +256,11 @@ En pantallas de menos de 768 px, el calendario abre en tarjetas semanales
 con navegación explícita y permite volver a la vista mensual. Inicio prioriza
 el almuerzo de hoy y la próxima preparación. Inicio, Calendario, Recetas y
 Compras están en la barra inferior; Perfil se abre desde el avatar.
+
+### La mesa de hoy
+
+El Inicio móvil muestra el plato, las variantes y los pasos registrados para
+hoy. Si el plan cambia, **Hoy comemos fuera** excluye ese almuerzo del resumen y
+la compra; **Deshacer** recupera las variantes y cantidades anteriores. La
+tarjeta «Qué conviene adelantar» usa las preparaciones de los próximos siete
+días y prioriza las que se usan en más de un día. El domingo se muestra primero.

@@ -5,29 +5,90 @@
         <p class="text-fg-muted mt-1">Resumen de tu planificación nutricional.</p>
     </div>
 
-    @if (view().status === 'ready') {
-        <section class="dashboard-mobile" aria-label="Inicio móvil">
-            <div class="dashboard-today">
-                <span class="dashboard-eyebrow">EN TU MESA</span>
-                <h2>Qué almorzamos hoy</h2>
-                @if (todayLunch(); as lunch) {
-                    <p class="dashboard-lunch">{{ lunch.name }}</p>
-                } @else {
-                    <p class="dashboard-lunch">Hoy no hay almuerzo planificado</p>
-                }
-                <a routerLink="/planner">Ver calendario <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
-            </div>
-
-            @if (nextLunch(); as lunch) {
-                <div class="dashboard-prep">
-                    <span class="dashboard-eyebrow">COCINA CON TIEMPO</span>
-                    <h2>Qué conviene adelantar</h2>
-                    <p>Lo próximo: {{ lunch.name }} · {{ lunch.date | date:'EEE d/MM':'+0000':'es-CL' }}</p>
-                    <a routerLink="/planner">Ver cantidades en el calendario <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    @if (view().status !== 'error') {
+        <section class="dashboard-mobile" aria-label="La mesa de hoy">
+            @if (sunday) { <ng-container *ngTemplateOutlet="prepCard"></ng-container> }
+            <article class="mesa-hero">
+                <div class="mesa-lead">
+                    <span class="mesa-kicker">LA MESA DE HOY</span>
+                    <p class="mesa-date">{{ todayDate | date:'EEEE d MMMM':'+0000':'es-CL' }}</p>
                 </div>
-            }
+                <svg class="mesa-illustration" aria-hidden="true" viewBox="0 0 120 116" role="presentation">
+                    <path d="M14 72c-5 0-9-9-8-18 .6-9 4-17 9-17l5 1v31z" fill="#a45138"></path>
+                    <circle cx="68" cy="59" r="44" fill="#fff6e8" stroke="#b76745" stroke-width="1.4"></circle>
+                    <circle cx="68" cy="59" r="35" fill="#f6d6a3" stroke="#c37751" stroke-width="1"></circle>
+                    <path d="M42 47c10-9 21 16 36 5 12-9-3-19-16-11-9 6 9 23 24 17M42 57c12-5 18 18 32 17 11-1 17-12 6-15-11-3-15 15-29 10-5-2-11-12-5-18" fill="none" stroke="#a46031" stroke-width="2.8" stroke-linecap="round"></path>
+                    <path d="M89 66c7 1 9 7 5 13-6-2-7-6-5-13zM47 38c1-5 7-6 14-4-5 6-8 6-14 4zM65 85c7-1 10-8 9-12-7 1-10 5-9 12z" fill="#596541"></path>
+                    <path d="M107 16l5-2m-4 12 7 1M40 98l-3 6m-6-11-4 3" fill="none" stroke="#a45138" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+                @if (view().today; as lunch) {
+                    @if (lunch.eatingOut) {
+                        <h2>Hoy comemos fuera</h2>
+                        <p>Este almuerzo no está en la lista de Compras.</p>
+                        <button class="mesa-primary" type="button" (click)="setEatingOut(lunch,false)" [disabled]="savingToday()">
+                            Deshacer
+                        </button>
+                    } @else {
+                        <h2>{{ lunch.atHome ? lunch.name : 'Hoy nadie almuerza en casa' }}</h2>
+                        @if (lunch.atHome && lunch.variants.length) {
+                            <ul class="mesa-servings" aria-label="Variantes de hoy">
+                                @for (variant of lunch.variants; track variant.label) {
+                                    <li><strong>{{ variant.count }}</strong> {{ variant.label }}</li>
+                                }
+                            </ul>
+                        }
+                        @if (lunch.atHome && lunch.steps.length) {
+                            <details class="mesa-directions">
+                                <summary class="mesa-primary">Ver cómo prepararlo</summary>
+                                <ol>@for (step of lunch.steps; track $index) { <li>{{ step }}</li> }</ol>
+                            </details>
+                        }
+                        <div class="mesa-links">
+                            <a [routerLink]="['/planner/day',lunch.date]" [queryParams]="{start:lunch.start,days:lunch.days}">Cambiar almuerzo</a>
+                            @if (lunch.atHome) {
+                                <button type="button" (click)="setEatingOut(lunch,true)" [disabled]="savingToday()">Hoy comemos fuera</button>
+                            }
+                        </div>
+                    }
+                } @else if (view().status === 'loading') {
+                    <h2>Qué almorzamos hoy</h2>
+                    <p role="status">Cargando tu plan…</p>
+                } @else {
+                    <h2>Qué almorzamos hoy</h2>
+                    <p>Aún no hay un almuerzo en el plan de hoy.</p>
+                    <a class="mesa-primary" routerLink="/planner">Abrir calendario</a>
+                }
+                @if (updateError()) { <p class="mesa-feedback" role="alert">{{ updateError() }}</p> }
+                <p class="mesa-feedback" role="status">{{ statusMessage() }}</p>
+            </article>
+            @if (!sunday) { <ng-container *ngTemplateOutlet="prepCard"></ng-container> }
         </section>
     }
+
+    <ng-template #prepCard>
+        @if (view().prep; as prep) {
+            <article class="mesa-prep">
+                <span class="mesa-kicker">{{ sunday ? 'COCINA DEL DOMINGO' : 'COCINA CON TIEMPO' }}</span>
+                <h2>Qué conviene adelantar</h2>
+                <p class="mesa-tanda">{{ prep.name }} <span>· {{ prep.portions }} {{ prep.portions === 1 ? 'porción' : 'porciones' }}</span></p>
+                <p class="mesa-dates">
+                    Para
+                    @for (date of prep.dates; track date; let last = $last) {
+                        {{ date | date:'EEE d/MM':'+0000':'es-CL' }}{{ last ? '' : ', ' }}
+                    }
+                </p>
+                @if (prep.ingredients.length) {
+                    <details class="mesa-amounts">
+                        <summary>Ver cantidades</summary>
+                        <ul>@for (item of prep.ingredients; track $index) {
+                            <li>{{ item.amount | number:'1.0-3' }} {{ item.unit }} de {{ item.name }}</li>
+                        }</ul>
+                    </details>
+                }
+                <a routerLink="/planner">Ver el plan completo</a>
+            </article>
+        }
+    </ng-template>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 

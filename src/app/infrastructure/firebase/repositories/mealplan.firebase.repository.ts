@@ -37,6 +37,20 @@ export class MealPlanFirebaseRepository implements MealPlanRepository {
     await setDoc(docRef, dataToSave, { merge: true });
   }
 
+  async setEatingOut(ownerId: string, planId: string, date: string, eatingOut: boolean): Promise<void> {
+    const ref = doc(this.fs, this.col, planId);
+    await runTransaction(this.fs, async tx => {
+      const record = await tx.get(ref);
+      const data = record.data() as MealPlanProps | undefined;
+      if (!data || data.ownerId !== ownerId) throw new Error('Calendario no disponible para esta cuenta.');
+      const plan = MealPlan.fromPrimitives({ ...data, id:record.id });
+      if (!plan.includesDate(date)) throw new RangeError('Fecha fuera del calendario.');
+      plan.setEatingOut(date,eatingOut);
+      const { assignments, updatedAt } = plan.toPrimitives();
+      tx.update(ref,{assignments, updatedAt:updatedAt ?? new Date().toISOString()});
+    });
+  }
+
   async delete(ownerId: string, planId: string): Promise<void> {
     const ref = doc(this.fs, this.col, planId);
     await runTransaction(this.fs, async tx => {

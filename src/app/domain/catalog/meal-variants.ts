@@ -1,9 +1,10 @@
 import type { Dish } from '../entities/dish';
 import type { FamilyMember } from '../entities/user-profile';
-import type { ServingMode } from '../entities/meal-plan';
+import type { MemberServing, ServingMode } from '../entities/meal-plan';
 import { PREPARATIONS, starterDishFor } from './starter-recipes';
 
 export const NO_LUNCH = 'Nadie almuerza';
+export const EATING_OUT = 'Comemos fuera';
 const names = new Map(PREPARATIONS.map(item => [item.id, item.name]));
 
 export function servingOptions(dish: Dish): { value: ServingMode; label: string }[] {
@@ -15,6 +16,18 @@ export function servingOptions(dish: Dish): { value: ServingMode; label: string 
         ...(template?.common.length && (template.regular.length || template.sides?.length) ? [{value: 'base' as const, label: 'Solo la base'}] : []),
         {value: 'absent', label: 'No almuerza'},
     ];
+}
+
+export function describeServings(dish: Dish, servings: readonly MemberServing[], dishes: ReadonlyMap<string, Dish>) {
+    const options = new Map(servingOptions(dish).map(option => [option.value, option.label]));
+    const counts = new Map<string,number>();
+    for (const serving of servings) {
+        if (serving.mode === 'absent') continue;
+        const side = serving.sideDishId ? dishes.get(serving.sideDishId)?.name ?? 'Acompañamiento no disponible' : '';
+        const label = (options.get(serving.mode) ?? 'Revisar variante') + (side ? ' + ' + side : '');
+        counts.set(label,(counts.get(label) ?? 0) + 1);
+    }
+    return [...counts].map(([label,count]) => ({label,count}));
 }
 
 const normalize = (value: string) => value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

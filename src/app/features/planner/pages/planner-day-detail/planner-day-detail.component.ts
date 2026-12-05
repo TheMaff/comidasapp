@@ -47,6 +47,7 @@ export class PlannerDayDetailComponent implements OnInit {
 
   members: FamilyMember[] = [];
   personal = false;
+  eatingOut = false;
   selections: Record<string, MemberServing> = {};
 
   get options() {
@@ -116,7 +117,9 @@ export class PlannerDayDetailComponent implements OnInit {
       this.dishes = dishes;
       this.selectedDishId = plan.getDishIdForDate(this.date);
       this.members = profile?.members ?? [];
-      const saved = plan.assignments.find(assignment => assignment.date === this.date)?.memberServings;
+      const assignment = plan.assignments.find(assignment => assignment.date === this.date);
+      this.eatingOut = !!assignment?.eatingOut;
+      const saved = assignment?.memberServings;
       this.setPersonal(!!saved && this.members.length > 0, saved);
     } catch (error) {
       this.error = operationError(error,'cargar este día');

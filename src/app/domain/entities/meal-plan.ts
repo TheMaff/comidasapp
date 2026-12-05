@@ -13,6 +13,12 @@ export interface MealAssignment {
     date: string;    // ISO yyyy-mm-dd
     dishId: string;  // ID del plato
     memberServings?: MemberServing[];
+    eatingOut?: boolean;
+}
+
+export function isHomeLunch(assignment: MealAssignment): boolean {
+    return !assignment.eatingOut
+        && (!assignment.memberServings || assignment.memberServings.some(serving => serving.mode !== 'absent'));
 }
 
 // DTO interno para las propiedades crudas (lo que guardamos en BD)
@@ -80,6 +86,15 @@ export class MealPlan {
     /**
      * Elimina la asignación de un día (limpiar el día).
      */
+    setEatingOut(dateISO: string, eatingOut: boolean): void {
+        const index = this.props.assignments.findIndex(assignment => assignment.date === dateISO);
+        if (index < 0) throw new RangeError('No hay un almuerzo registrado para ese día.');
+        const { eatingOut: previous, ...assignment } = this.props.assignments[index];
+        if (!!previous === eatingOut) return;
+        this.props.assignments[index] = eatingOut ? {...assignment, eatingOut:true} : assignment;
+        this.touch();
+    }
+
     removeAssignment(dateISO: string): void {
         this.props.assignments = this.props.assignments.filter(a => a.date !== dateISO);
         this.touch();

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { DISH_REPOSITORY, MEAL_PLAN_REPOSITORY, USER_REPOSITORY } from '../../core/tokens';
-import { calendarDayCount, isCalendarDay } from '../../domain/value-objects/calendar-day';
+import { calendarDayCount, isCalendarDay, localDay } from '../../domain/value-objects/calendar-day';
 
 import { matchesRestriction, servingOptions } from '../../domain/catalog/meal-variants';
 import type { MemberServing } from '../../domain/entities/meal-plan';
@@ -15,6 +15,11 @@ export class AssignPlannedDish {
     private readonly dishes = inject(DISH_REPOSITORY);
 
     private readonly profiles = inject(USER_REPOSITORY);
+
+    async setTodayEatingOut(ownerId: string, planId: string, date: string, eatingOut: boolean) {
+        if (date !== localDay()) throw new RangeError('El día cambió. Abre Inicio para ver el plan de hoy.');
+        return this.plans.setEatingOut(ownerId,planId,date,eatingOut);
+    }
 
     async execute(ownerId: string, start: string, end: string, date: string, dishId: string, extend = false, memberServings?: readonly MemberServing[]) {
         if (!isCalendarDay(date) || date < start || (date > end && !extend)

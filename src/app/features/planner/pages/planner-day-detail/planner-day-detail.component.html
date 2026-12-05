@@ -16,6 +16,9 @@
         <div class="p-6">
             <ng-container *ngIf="!loading; else loadingTpl">
 
+                @if (eatingOut) {
+                    <p class="mb-4 text-sm text-fg-muted">Este día está marcado como «Comemos fuera». Si guardas, el almuerzo vuelve a Compras y al calendario.</p>
+                }
                 <div class="mb-6">
                     <label class="block text-xs font-semibold text-fg-default mb-2">Plato para el almuerzo</label>
 

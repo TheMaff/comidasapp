@@ -1,12 +1,12 @@
 import type { Dish } from '../entities/dish';
-import type { MealPlan } from '../entities/meal-plan';
+import { MealPlan, isHomeLunch } from '../entities/meal-plan';
 import { adaptPilotCatalog, preparationKey } from '../entities/pilot-catalog';
 import { PilotDish, PilotIngredient, ingredientsForPortions } from '../entities/pilot-week';
 import { servingOptions } from './meal-variants';
 import { PREPARATIONS, starterDishFor } from './starter-recipes';
 
 export function plannedRecipeIds(plan: MealPlan) {
-    return [...new Set(plan.assignments.flatMap(assignment => assignment.memberServings
+    return [...new Set(plan.assignments.filter(isHomeLunch).flatMap(assignment => assignment.memberServings
         ? assignment.memberServings.flatMap(serving => serving.mode === 'absent' ? []
             : serving.sideDishId ? [assignment.dishId, serving.sideDishId] : [assignment.dishId])
         : [assignment.dishId]))];
@@ -32,7 +32,7 @@ export function preparationsForPlan(plan: MealPlan, dishes: ReadonlyMap<string, 
         }
     };
     const variantWarnings: {date: string; name: string}[] = [];
-    for (const { date, dishId, memberServings } of plan.assignments) {
+    for (const { date, dishId, memberServings } of plan.assignments.filter(isHomeLunch)) {
         const dish = perId.get(dishId);
         if (!memberServings) {
             if (!dish) continue;

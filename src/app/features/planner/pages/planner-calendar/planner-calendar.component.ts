@@ -11,7 +11,7 @@ import { AssignPlannedDish, MAX_PLAN_DAYS, ServingSelectionError } from 'src/app
 import { addCalendarDays, calendarDayCount, calendarMonthEnd, calendarMonths, isCalendarDay, localDay } from 'src/app/domain/value-objects/calendar-day';
 
 import { AuthService } from 'src/app/services/auth.service';
-import { NO_LUNCH, servingOptions } from 'src/app/domain/catalog/meal-variants';
+import { EATING_OUT, NO_LUNCH, describeServings } from 'src/app/domain/catalog/meal-variants';
 import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
 import { ConfirmActionComponent } from 'src/app/shared/confirm-action/confirm-action.component';
 import { DeleteMealPlan } from 'src/app/application/services/delete-meal-plan.usecase';
@@ -76,18 +76,9 @@ export class PlannerCalendarComponent {
     const days = dates.map(date => {
       const assignment = assignments.get(date);
       const dish = assignment ? data.dishesMap.get(assignment.dishId) : undefined;
-      const servings = assignment?.memberServings;
-      const counts = new Map<string,number>();
-      if (servings && dish) {
-        const options = new Map(servingOptions(dish).map(option => [option.value,option.label]));
-        for (const serving of servings) {
-          if (serving.mode === 'absent') continue;
-          const side = serving.sideDishId ? data.dishesMap.get(serving.sideDishId)?.name ?? 'Acompañamiento no disponible' : '';
-          const label = (options.get(serving.mode) ?? 'Revisar variante') + (side ? ' + ' + side : '');
-          counts.set(label,(counts.get(label) ?? 0) + 1);
-        }
-      }
-      const portions = [...counts].map(([label,count]) => count + ' ' + label).join(' · ');
+      const servings = assignment?.eatingOut ? undefined : assignment?.memberServings;
+      const portions = servings && dish
+        ? describeServings(dish,servings,data.dishesMap).map(({label,count}) => count + ' ' + label).join(' · ') : '';
       const name = this.getDishName(date,data.plan,data.dishesMap);
       return {date,name:name === '—' ? 'Sin almuerzo planificado' : name,
         portions, today:date === today, past:date < today};
@@ -196,6 +187,7 @@ export class PlannerCalendarComponent {
   getDishName(dateISO: string, plan: MealPlan | null, map: Map<string, Dish>): string {
     if (!plan) return '—';
     const assignment = plan.assignments.find(day => day.date === dateISO);
+    if (assignment?.eatingOut) return EATING_OUT;
     if (assignment?.memberServings?.every(serving => serving.mode === 'absent')) return NO_LUNCH;
     const dishId = assignment?.dishId;
     if (!dishId) return '—';
