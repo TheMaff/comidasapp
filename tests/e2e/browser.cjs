@@ -126,9 +126,12 @@ async function flow(browser, base) {
     await page.getByRole('button',{name:'Confirmar Selección'}).click();
     await page.waitForURL('**/planner/calendar?**');
     await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
-    await page.getByText('300 g',{exact:true}).waitFor();
-    await page.getByText('285 g',{exact:true}).waitFor();
-    await page.getByText('110 g',{exact:true}).waitFor();
+    const expectAmount = async (ingredient, amount) => {
+        await page.getByText(ingredient,{exact:true}).locator('..').getByText(amount,{exact:true}).waitFor();
+    };
+    await expectAmount('Fideos Secos','300 g');
+    await expectAmount('Carne Molida','285 g');
+    await expectAmount('Nuggets De Pollo','110 g');
 
     await page.goBack();
     await openPasta();
@@ -137,9 +140,9 @@ async function flow(browser, base) {
     await page.getByRole('button',{name:'Confirmar Selección'}).click();
     await page.waitForURL('**/planner/calendar?**');
     await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
-    await page.getByText('225 g',{exact:true}).waitFor();
-    await page.getByText('190 g',{exact:true}).waitFor();
-    await page.getByText('110 g',{exact:true}).waitFor();
+    await expectAmount('Fideos Secos','225 g');
+    await expectAmount('Carne Molida','190 g');
+    await expectAmount('Nuggets De Pollo','110 g');
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }
