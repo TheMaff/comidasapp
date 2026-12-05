@@ -240,3 +240,12 @@ ese día; sin personalización, siguen vigentes las porciones del plan.
 La lista de compras y el resumen del calendario usan las selecciones guardadas.
 Las restricciones se comprueban contra etiquetas e ingredientes registrados;
 la aplicación no certifica alérgenos ni sustituye leer los envases.
+
+### Preparaciones compartidas
+
+En **Mis recetas**, abre una receta y pulsa **Agrupar ingredientes por
+preparación**. Pon el mismo nombre a los ingredientes que quieras cocinar
+juntos en varias recetas (por ejemplo, «Salsa boloñesa»). En **Calendario →
+Cuánto cocinar para este calendario**, cada preparación reúne las porciones,
+los ingredientes y las fechas de uso. Las cantidades se toman de cada receta
+y de las personas que almuerzan; no se recalculan ni duplican al agrupar.

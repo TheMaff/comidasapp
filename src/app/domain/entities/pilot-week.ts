@@ -7,6 +7,7 @@ export interface PilotIngredient {
 export interface Preparation {
     id: string;
     name: string;
+    sharedKey?: string;
     // Cantidades por porción de esta preparación, no del plato completo.
     ingredients: readonly PilotIngredient[];
 }

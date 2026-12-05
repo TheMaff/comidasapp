@@ -76,3 +76,34 @@ test('el calendario real reúne la boloñesa de dos platos y las variantes', () 
     const edited = preparationsForPlan(plan, byId);
     assert.equal(edited.ingredients.find(item => item.name === 'Pollo').amount, 400);
 });
+
+test('agrupa tandas de recetas propias sin duplicar ingredientes ni contar ausentes', () => {
+    const { MealPlan } = require('../.pilot-test/domain/entities/meal-plan');
+    const { preparationsForPlan } = require('../.pilot-test/domain/catalog/plan-preparations');
+    const date = '2026-12-08';
+    const friday = '2026-12-11';
+    const pasta = recipe({id:'fideos-casa',name:'Fideos de casa',ingredients:[
+        {name:'Fideos',unit:'g',amount:75},
+        {name:'Carne molida',unit:'g',amount:95,preparation:'Salsa boloñesa'},
+        {name:'Tomate',unit:'g',amount:110,preparation:'Salsa boloñesa'},
+    ]});
+    const lasagna = recipe({id:'lasana-casa',name:'Lasaña de casa',ingredients:[
+        {name:'Láminas',unit:'g',amount:65},
+        {name:'Carne molida',unit:'g',amount:100,preparation:'  SALSA   BOLONESA '},
+        {name:'Tomate',unit:'g',amount:120,preparation:'SALSA BOLONESA'},
+    ]});
+    const dishes = new Map([[pasta.id,pasta],[lasagna.id,lasagna]]);
+    const plan = MealPlan.fromPrimitives({id:'p',ownerId:'prueba',startDate:date,endDate:friday,
+        assignments:[{date,dishId:pasta.id},{date:friday,dishId:lasagna.id}],portions:{regular:4,simple:0,withoutSides:0}});
+    plan.assignDish(date,pasta.id,[{memberId:'a',mode:'regular'},{memberId:'b',mode:'absent'}]);
+    const summary = preparationsForPlan(plan,dishes);
+    const sauce = summary.batches.find(part => part.id === 'bolo');
+    assert.equal(sauce.portions,5);
+    assert.deepEqual(sauce.dates,[date,friday]);
+    for (const items of [sauce.ingredients, summary.ingredients]) {
+        assert.equal(items.find(item => item.name === 'Carne molida').amount,495);
+        assert.equal(items.find(item => item.name === 'Tomate').amount,590);
+    }
+    assert.equal(summary.ingredients.find(item => item.name === 'Fideos').amount,75);
+    assert.equal(summary.batches.length,3);
+});

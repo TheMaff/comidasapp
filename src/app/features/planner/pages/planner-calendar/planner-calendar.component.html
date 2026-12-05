@@ -123,10 +123,25 @@
                 @if (data.batches.length) {
                     <details class="mt-3">
                         <summary class="cursor-pointer font-semibold">Cuánto cocinar para este calendario</summary>
-                        <p class="mb-2 mt-2 text-sm text-fg-muted">Son porciones totales de cada plato o preparación, sumadas para todos los almuerzos de este calendario. La lista de compras muestra sus ingredientes.</p>
+                        <p class="mb-2 mt-2 text-sm text-fg-muted">Son porciones totales de cada plato o preparación. Abre una preparación para ver cuánto cocinar y en qué días la vas a usar.</p>
                         <ul class="grid gap-2 sm:grid-cols-2">
                             @for (batch of data.batches; track batch.id) {
-                                <li>{{ batch.name }}: {{ batch.portions }} porciones</li>
+                                <li class="rounded border p-2">
+                                    <details>
+                                        <summary class="cursor-pointer">{{ batch.name }}: {{ batch.portions }} {{ batch.portions === 1 ? 'porción' : 'porciones' }}</summary>
+                                        <p class="text-xs text-fg-muted mt-1">
+                                            Para el
+                                            @for (date of batch.dates; track date; let last = $last) {
+                                                {{ date | date:'dd/MM':'+0000' }}{{ last ? '' : ', ' }}
+                                            }
+                                        </p>
+                                        <ul class="text-sm list-disc pl-5">
+                                            @for (item of batch.ingredients; track $index) {
+                                                <li>{{ item.amount | number:'1.0-3' }} {{ item.unit }} de {{ item.name }}</li>
+                                            }
+                                        </ul>
+                                    </details>
+                                </li>
                             }
                         </ul>
                     </details>

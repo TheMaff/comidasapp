@@ -55,6 +55,7 @@ export class DishCreateComponent implements OnInit {
   saving = signal(false);
   removing = signal(false);
   removeError = signal('');
+  showPreparations = signal(false);
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -81,6 +82,7 @@ export class DishCreateComponent implements OnInit {
       this.form.patchValue({ name: dish.name, servings: dish.servings });
       this.ingredients.clear();
       for (const item of dish.ingredients) this.ingredients.push(this.newIngredient(item));
+      this.showPreparations.set(dish.ingredients.some(item => typeof item?.preparation === 'string' && !!item.preparation.trim()));
       this.steps.clear();
       for (const step of dish.steps ?? []) this.steps.push(this.fb.nonNullable.control(step, Validators.required));
     } catch {
@@ -94,7 +96,8 @@ export class DishCreateComponent implements OnInit {
     return this.fb.nonNullable.group({
       name: [item?.name ?? '', Validators.required],
       amount: [item?.amount ?? 1, [Validators.required, Validators.min(0)]],
-      unit: [item?.unit ?? 'unit', Validators.required]
+      unit: [item?.unit ?? 'unit', Validators.required],
+      preparation: [typeof item?.preparation === 'string' ? item.preparation : '', Validators.maxLength(64)]
     });
   }
 
@@ -145,7 +148,10 @@ export class DishCreateComponent implements OnInit {
       const fields = this.form.getRawValue();
       const data = {
         ownerId: user.uid, name: fields.name!, servings: fields.servings!,
-        ingredients: fields.ingredients, steps: fields.steps,
+        ingredients: fields.ingredients.map(({preparation, ...item}) => {
+          const label = preparation.trim().replace(/\s+/g, ' ');
+          return label ? {...item, preparation: label} : item;
+        }), steps: fields.steps,
       };
       if (this.editing) {
         if (this.editing.ownerId !== user.uid) throw new Error('La receta pertenece a otra cuenta.');

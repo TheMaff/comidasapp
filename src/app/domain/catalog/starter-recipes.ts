@@ -1,3 +1,4 @@
+import type { Ingredient } from '../value-objects/ingredient';
 import type { PilotDish, PilotIngredient, Preparation } from '../entities/pilot-week';
 
 const g = (name: string, amount: number): PilotIngredient => ({ name, amount, unit: 'g' });
@@ -64,7 +65,8 @@ export function starterCatalog(ownerId: string) {
     });
 }
 
-export function starterDishFor(recipe: { tags: string[]; ingredients: readonly PilotIngredient[] }) {
+export function starterDishFor(recipe: { tags: string[]; ingredients: readonly Ingredient[] }) {
+    if (recipe.ingredients.some(item => typeof item?.preparation === 'string' && item.preparation.trim())) return undefined;
     const key = recipe.tags.find(tag => tag.startsWith(STARTER_TAG))?.slice(STARTER_TAG.length);
     const template = DISHES.find(dish => dish.id === key);
     const original = starterCatalog('').find(dish => dish.tags.includes(STARTER_TAG + key));

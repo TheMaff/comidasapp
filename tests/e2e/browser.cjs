@@ -193,6 +193,34 @@ async function flow(browser, base) {
     assert.equal(await page.locator('li').filter({hasText:'Fideos: boloñesa o nuggets'}).count(),0);
     const counters = page.getByText('Planificación',{exact:true}).locator('..');
     assert.match(await counters.innerText(), /\b1\s*\//);
+
+    // Group an ingredient from two recipes through the editor. One person
+    // eats pasta and the existing four garbanzo servings remain.
+    const groupOnion = async name => {
+        await page.goto(base+'/dishes');
+        await page.getByRole('row',{name}).getByRole('link',{name:'Editar'}).click();
+        await page.waitForFunction(() => Array.from(document.querySelectorAll(
+            '[formarrayname="ingredients"] input[formcontrolname="name"]'
+        )).some(input => input.value === 'Cebolla'));
+        await page.getByRole('button',{name:'Agrupar ingredientes por preparación'}).click();
+        await page.getByLabel('Preparación para Cebolla',{exact:true}).fill('Sofrito');
+        await page.getByRole('button',{name:'Guardar Receta'}).click();
+        await page.waitForURL('**/dishes');
+    };
+    await groupOnion(/Garbanzos guisados/);
+    await groupOnion(/Fideos: boloñesa o nuggets/);
+    await page.goto(base+'/planner/calendar'+query);
+    await page.getByText('Nadie almuerza',{exact:true}).click();
+    await page.getByLabel('Variante de Dani',{exact:true}).selectOption('regular');
+    await page.getByRole('button',{name:'Confirmar Selección'}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    await page.getByText('Cuánto cocinar para este calendario').click();
+    await page.getByText('Sofrito: 5 porciones',{exact:true}).click();
+    await page.getByText('165 g de Cebolla',{exact:true}).waitFor();
+    const batch = page.getByText('Sofrito: 5 porciones',{exact:true}).locator('..');
+    assert.match(await batch.innerText(), /\d{2}\/\d{2},\s*\d{2}\/\d{2}/);
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await expectAmount('Cebolla','165 g');
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }
