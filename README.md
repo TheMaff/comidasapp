@@ -249,3 +249,10 @@ juntos en varias recetas (por ejemplo, «Salsa boloñesa»). En **Calendario →
 Cuánto cocinar para este calendario**, cada preparación reúne las porciones,
 los ingredientes y las fechas de uso. Las cantidades se toman de cada receta
 y de las personas que almuerzan; no se recalculan ni duplican al agrupar.
+
+### Diseño móvil
+
+En pantallas de menos de 768 px, el calendario abre en tarjetas semanales
+con navegación explícita y permite volver a la vista mensual. Inicio prioriza
+el almuerzo de hoy y la próxima preparación. Inicio, Calendario, Recetas y
+Compras están en la barra inferior; Perfil se abre desde el avatar.

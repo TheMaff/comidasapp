@@ -1,5 +1,7 @@
 import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { registerLocaleData } from '@angular/common';
+import esCl from '@angular/common/locales/es-CL';
 
 //Modulos
 import { AppRoutingModule } from './app-routing.module';
@@ -17,6 +19,8 @@ import { environment } from '../environments/environment';
 
 
 
+
+registerLocaleData(esCl);
 
 @NgModule({
   declarations: [

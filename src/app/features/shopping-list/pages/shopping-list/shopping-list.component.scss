@@ -1,0 +1,16 @@
+.shopping-check {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: .85rem;
+  accent-color: #35634b;
+}
+.shopping-row:focus-within { outline: 2px solid #69552d; outline-offset: -2px; }
+
+@media screen and (max-width: 767.98px) {
+  .shopping-week { width: 100%; justify-content: space-between; }
+  .shopping-row { min-height: 3.75rem; }
+  .shopping-check { width: 1.35rem; height: 1.35rem; accent-color: #354a35; }
+  .shopping-amount { font-size: .9rem; font-weight: 650; color: #52604c; }
+  .shopping-row:has(.shopping-check:checked) { background: #edf2e6; }
+}

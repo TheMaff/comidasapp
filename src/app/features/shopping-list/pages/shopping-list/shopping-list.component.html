@@ -1,4 +1,4 @@
-<div class="pb-10">
+<div class="shopping-page pb-10">
 
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
@@ -6,15 +6,15 @@
             <p class="text-sm text-fg-muted">Ingredientes de los platos asignados a tu calendario, sumados según sus porciones. No incluye platos que no estén en el calendario.</p>
         </div>
 
-        <div class="flex items-center bg-white border border-border-default rounded-md shadow-sm">
-            <button mat-icon-button (click)="changeWeek(-1)" matTooltip="Semana anterior">
+        <div class="shopping-week flex items-center bg-white border border-border-default rounded-md shadow-sm">
+            <button mat-icon-button (click)="changeWeek(-1)" aria-label="Semana anterior" matTooltip="Semana anterior">
                 <mat-icon class="text-fg-muted">chevron_left</mat-icon>
             </button>
             <div class="px-4 py-2 border-x border-border-default min-w-[140px] text-center">
                 <span class="text-xs text-fg-muted uppercase font-semibold block">Semana del</span>
                 <span class="text-sm font-medium text-fg-default">{{ viewData()?.start | date:'dd/MM' }}</span>
             </div>
-            <button mat-icon-button (click)="changeWeek(1)" matTooltip="Semana siguiente">
+            <button mat-icon-button (click)="changeWeek(1)" aria-label="Semana siguiente" matTooltip="Semana siguiente">
                 <mat-icon class="text-fg-muted">chevron_right</mat-icon>
             </button>
         </div>
@@ -66,19 +66,15 @@
         </div>
 
         <div class="divide-y divide-border-muted">
-            <div *ngFor="let item of shoppingList.items"
-                class="group flex items-start p-4 hover:bg-canvas-inset transition-colors cursor-pointer"
-                (click)="item.checked = !item.checked">
-                <div class="pt-0.5 mr-3" (click)="$event.stopPropagation()">
-                    <mat-checkbox color="primary" [(ngModel)]="item.checked"></mat-checkbox>
-                </div>
+            <label *ngFor="let item of shoppingList.items" class="shopping-row group flex items-center p-4 hover:bg-canvas-inset transition-colors cursor-pointer">
+                <input class="shopping-check" type="checkbox" [(ngModel)]="item.checked" [attr.aria-label]="'Marcar ' + item.name">
 
                 <div class="flex-grow">
                     <p class="text-sm font-medium text-fg-default transition-all" [class.line-through]="item.checked"
                         [class.text-fg-muted]="item.checked">
                         {{ item.name | titlecase }}
                     </p>
-                    <p class="text-xs text-fg-muted" [class.line-through]="item.checked">
+                    <p class="shopping-amount text-xs text-fg-muted" [class.line-through]="item.checked">
                         {{ item.amount }} {{ item.unit }}
                     </p>
                 </div>
@@ -86,7 +82,7 @@
                 <div *ngIf="item.checked" class="text-primary-DEFAULT animate-in fade-in zoom-in duration-200">
                     <mat-icon class="icon-sm">check</mat-icon>
                 </div>
-            </div>
+            </label>
         </div>
 
         <div class="bg-canvas-subtle px-4 py-2 border-t border-border-default text-xs text-fg-muted text-center">

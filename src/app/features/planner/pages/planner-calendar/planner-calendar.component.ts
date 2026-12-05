@@ -1,16 +1,17 @@
 import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, firstValueFrom, from, of } from 'rxjs';
-import { switchMap, tap, filter, catchError } from 'rxjs/operators';
+import { switchMap, tap, filter, catchError, map } from 'rxjs/operators';
 
 import { ReadPlanner } from 'src/app/application/services/read-planner.usecase';
 import { AssignPlannedDish, MAX_PLAN_DAYS, ServingSelectionError } from 'src/app/application/services/assign-planned-dish.usecase';
 import { addCalendarDays, calendarDayCount, calendarMonthEnd, calendarMonths, isCalendarDay, localDay } from 'src/app/domain/value-objects/calendar-day';
 
 import { AuthService } from 'src/app/services/auth.service';
-import { NO_LUNCH } from 'src/app/domain/catalog/meal-variants';
+import { NO_LUNCH, servingOptions } from 'src/app/domain/catalog/meal-variants';
 import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
 import { ConfirmActionComponent } from 'src/app/shared/confirm-action/confirm-action.component';
 import { DeleteMealPlan } from 'src/app/application/services/delete-meal-plan.usecase';
@@ -53,6 +54,53 @@ export class PlannerCalendarComponent {
   private removePlan = inject(DeleteMealPlan);
   private currentUser = toSignal(this.auth.user$, { initialValue: null });
   private extraMonth = signal<{start:string;end:string} | null>(null);
+
+  readonly mobile = toSignal(inject(BreakpointObserver).observe('(max-width: 767.98px)').pipe(
+    map(result => result.matches),
+  ), {initialValue:false});
+  readonly mobileMonth = signal(false);
+  private readonly mobilePosition = signal<{start:string; week:number} | null>(null);
+  readonly mobileWeek = computed(() => {
+    const data = this.viewData();
+    if (!data?.plan) return null;
+    const last = Math.floor((data.currentParams.days - 1) / 7);
+    const today = localDay();
+    const defaultWeek = today <= data.planStartStr ? 0 : today > data.planEndStr ? last
+      : Math.floor((calendarDayCount(data.planStartStr,today) - 1) / 7);
+    const selection = this.mobilePosition();
+    const index = selection?.start === data.planStartStr ? Math.min(last, selection.week) : defaultWeek;
+    const first = addCalendarDays(data.planStartStr,index * 7);
+    const length = Math.min(7,data.currentParams.days - index * 7);
+    const dates = Array.from({length},(_,i) => addCalendarDays(first,i));
+    const assignments = new Map(data.plan.assignments.map(item => [item.date,item]));
+    const days = dates.map(date => {
+      const assignment = assignments.get(date);
+      const dish = assignment ? data.dishesMap.get(assignment.dishId) : undefined;
+      const servings = assignment?.memberServings;
+      const counts = new Map<string,number>();
+      if (servings && dish) {
+        const options = new Map(servingOptions(dish).map(option => [option.value,option.label]));
+        for (const serving of servings) {
+          if (serving.mode === 'absent') continue;
+          const side = serving.sideDishId ? data.dishesMap.get(serving.sideDishId)?.name ?? 'Acompañamiento no disponible' : '';
+          const label = (options.get(serving.mode) ?? 'Revisar variante') + (side ? ' + ' + side : '');
+          counts.set(label,(counts.get(label) ?? 0) + 1);
+        }
+      }
+      const portions = [...counts].map(([label,count]) => count + ' ' + label).join(' · ');
+      const name = this.getDishName(date,data.plan,data.dishesMap);
+      return {date,name:name === '—' ? 'Sin almuerzo planificado' : name,
+        portions, today:date === today, past:date < today};
+    });
+    return {index,last,days,first,end:dates[dates.length - 1]};
+  });
+
+  moveMobileWeek(offset: number) {
+    const week = this.mobileWeek();
+    const plan = this.viewData();
+    if (week && plan) this.mobilePosition.set({start:plan.planStartStr,
+      week:Math.max(0,Math.min(week.last,week.index + offset))});
+  }
 
   loading = signal(true);
   deleting = signal(false);

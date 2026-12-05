@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject, OnDestroy, AfterViewInit } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map, shareReplay, filter, withLatestFrom } from 'rxjs/operators';
 import { MatSidenav } from '@angular/material/sidenav';
@@ -17,6 +17,7 @@ const DESKTOP_QUERY = '(min-width: 992px)'; // breakpoint "lg"
 })
 export class AppShellComponent implements AfterViewInit, OnDestroy {
   @ViewChild('drawer') drawer!: MatSidenav;
+  @ViewChild('mainContent') mainContent?: ElementRef<HTMLElement>;
 
   private bo = inject(BreakpointObserver);
   private router = inject(Router);
@@ -52,6 +53,13 @@ export class AppShellComponent implements AfterViewInit, OnDestroy {
     { icon: 'person', label: 'Perfil', link: '/profile' },
   ];
 
+  readonly mobileMenu = [
+    { icon: 'home', label: 'Inicio', link: '/dashboard' },
+    { icon: 'event', label: 'Calendario', link: '/planner' },
+    { icon: 'restaurant_menu', label: 'Recetas', link: '/dishes' },
+    { icon: 'shopping_cart', label: 'Compras', link: '/shopping-list' },
+  ];
+
   ngAfterViewInit() {
     this.sub.add(this.isDesktop$.subscribe(v => this.isDesktop = v));
 
@@ -60,7 +68,10 @@ export class AppShellComponent implements AfterViewInit, OnDestroy {
         filter(e => e instanceof NavigationEnd),
         withLatestFrom(this.isDesktop$),
         filter(([_, isDesktop]) => !isDesktop)
-      ).subscribe(() => this.drawer?.close())
+      ).subscribe(() => {
+        this.drawer?.close();
+        this.mainContent?.nativeElement.scrollTo({top:0});
+      })
     );
   }
 

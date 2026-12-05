@@ -1,12 +1,23 @@
-<div class="container mx-auto p-6 max-w-[1200px] print:p-0 print:max-w-none">
+<div class="planner-page container mx-auto p-6 max-w-[1200px] print:p-0 print:max-w-none">
 
-    <div class="flex flex-col md:flex-row justify-between items-end mb-6 print:hidden">
+    <div class="planner-header flex flex-col md:flex-row justify-between items-end mb-6 print:hidden">
         <div class="mb-4 md:mb-0">
             <h2 class="text-2xl font-semibold text-fg-default mb-1">Planificador</h2>
             <p class="text-sm text-fg-muted">Organiza tus comidas para la semana.</p>
         </div>
 
-        <div class="flex gap-2">
+        <details class="planner-mobile-tools">
+            <summary>Opciones</summary>
+            <div>
+                <button type="button" (click)="share()">Compartir</button>
+                <button type="button" (click)="print()">Imprimir</button>
+                <button type="button" (click)="deletePlan()" [disabled]="deleting() || loading() || !viewData()?.plan?.id">
+                    {{ deleting() ? 'Borrando…' : 'Borrar calendario' }}
+                </button>
+            </div>
+        </details>
+
+        <div class="planner-actions flex gap-2">
             <button mat-stroked-button (click)="share()">
                 <mat-icon>share</mat-icon> Compartir
             </button>
@@ -26,7 +37,50 @@
     </div>
 
     <ng-container *ngIf="viewData() as data">
-        <div *ngFor="let month of data.months" class="mb-8 break-inside-avoid">
+        @if (mobile() ? mobileWeek() : null; as week) {
+            <section class="mobile-calendar print:hidden" aria-label="Calendario móvil">
+                <div class="mobile-calendar-top">
+                    <div>
+                        <span class="mobile-eyebrow">TU PLAN</span>
+                        <h3>{{ mobileMonth() ? 'Vista mensual' : 'Vista semanal' }}</h3>
+                    </div>
+                    <button type="button" class="mobile-view-switch" (click)="mobileMonth.set(!mobileMonth())">
+                        {{ mobileMonth() ? 'Ver semana' : 'Ver mes' }}
+                    </button>
+                </div>
+                @if (!mobileMonth()) {
+                    <div class="mobile-week-controls">
+                        <button type="button" aria-label="Semana anterior" (click)="moveMobileWeek(-1)" [disabled]="week.index === 0">
+                            <span class="mobile-chevron" aria-hidden="true">‹</span>
+                        </button>
+                        <span aria-live="polite">{{ week.first | date:'dd/MM':'+0000' }} al {{ week.end | date:'dd/MM':'+0000' }}</span>
+                        <button type="button" aria-label="Semana siguiente" (click)="moveMobileWeek(1)" [disabled]="week.index === week.last">
+                            <span class="mobile-chevron" aria-hidden="true">›</span>
+                        </button>
+                    </div>
+                    <ul class="mobile-week-list">
+                        @for (day of week.days; track day.date) {
+                            <li>
+                                <button type="button" class="mobile-day" [class.mobile-today]="day.today"
+                                    [attr.aria-current]="day.today ? 'date' : null" [disabled]="day.past"
+                                    (click)="openDay(day.date,data)">
+                                    <span class="mobile-day-text">
+                                        <span class="mobile-day-date">{{ day.date | date:'EEEE d MMM':'+0000':'es-CL' }}
+                                            @if (day.today) { <strong>Hoy</strong> }
+                                        </span>
+                                        <span class="mobile-day-name">{{ day.name }}</span>
+                                        @if (day.portions) { <span class="mobile-day-servings">{{ day.portions }}</span> }
+                                    </span>
+                                    @if (!day.past) { <span class="mobile-chevron" aria-hidden="true">›</span> }
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+        <div *ngFor="let month of data.months" class="planner-month mb-8 break-inside-avoid"
+             [class.planner-month-mobile]="mobileMonth()">
 
             <h3 class="text-lg font-bold text-fg-default !mb-3 capitalize border-b border-border-default pb-2">
                 Mes: {{ month.title }}
@@ -44,7 +98,7 @@
                 <div class="grid grid-cols-7 auto-rows-fr">
 
                     <div *ngFor="let date of month.dates; let i = index"
-                        class="relative min-h-[140px] p-3 border-b border-r border-border-default transition-colors group"
+                        class="planner-month-cell relative min-h-[140px] p-3 border-b border-r border-border-default transition-colors group"
                         [class.border-r-0]="(i + 1) % 7 === 0" [class.border-b-0]="i >= month.dates.length - 7"
                         [ngClass]="{
                             'bg-gray-100 cursor-not-allowed opacity-60': isPast(date) && date, 
@@ -54,7 +108,7 @@
 
                         <ng-container *ngIf="date">
                             <div class="flex justify-between items-start mb-2">
-                                <span class="text-sm font-medium"
+                                <span class="planner-month-day-number text-sm font-medium"
                                     [class.text-fg-muted]="!isInPlan(date, data.planStartStr, data.planEndStr) || isPast(date)"
                                     [class.text-fg-default]="isInPlan(date, data.planStartStr, data.planEndStr) && !isPast(date)">
                                     {{ date | date:'d' }}
@@ -71,7 +125,7 @@
                                 <ng-container *ngIf="isInPlan(date, data.planStartStr, data.planEndStr)">
                                     <ng-container *ngIf="getDishName(date, data.plan, data.dishesMap) as dishName">
                                         <div *ngIf="dishName !== '—'" class="mt-1">
-                                            <div class="bg-white border border-border-muted rounded px-2 py-1.5 text-sm text-fg-default shadow-sm break-words"
+                                            <div class="planner-month-dish bg-white border border-border-muted rounded px-2 py-1.5 text-sm text-fg-default shadow-sm break-words"
                                                 [class.opacity-70]="isPast(date)"> {{ dishName }}
                                             </div>
                                         </div>
@@ -106,7 +160,7 @@
         </div>
 
         @if (data.plan) {
-            <div class="mb-6 rounded border p-4">
+            <div class="planner-preparations mb-6 rounded border p-4">
                 <a routerLink="/shopping-list" [queryParams]="data.currentParams" class="text-accent-default">Ver ingredientes para comprar</a>
                 @if (data.variantWarnings.length) {
                     <p role="status" class="mt-2 text-sm text-amber-800">Hay porciones pendientes: una receta cambió y su variante ya no está disponible.</p>
@@ -121,7 +175,7 @@
                     </ul>
                 }
                 @if (data.batches.length) {
-                    <details class="mt-3">
+                    <details id="preparaciones" class="mt-3">
                         <summary class="cursor-pointer font-semibold">Cuánto cocinar para este calendario</summary>
                         <p class="mb-2 mt-2 text-sm text-fg-muted">Son porciones totales de cada plato o preparación. Abre una preparación para ver cuánto cocinar y en qué días la vas a usar.</p>
                         <ul class="grid gap-2 sm:grid-cols-2">
@@ -157,7 +211,7 @@
                 Planificado hasta el <strong>{{ data.planEndStr | date:'longDate' }}</strong>
             </p>
             
-            <div class="flex justify-center gap-4">
+            <div class="flex flex-wrap justify-center gap-4">
                 
                 <button *ngIf="data.canLoadNextMonth" 
                         mat-stroked-button 

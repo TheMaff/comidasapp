@@ -11,7 +11,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Dominio
@@ -33,14 +32,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
         MatListModule,
         MatIconModule,
         MatButtonModule,
-        MatCheckboxModule,
         MatSnackBarModule,
         MatTooltipModule
     ],
     templateUrl: './shopping-list.component.html',
-    styles: [`
-    .strikethrough { text-decoration: line-through; color: gray; }
-  `]
+    styleUrls: ['./shopping-list.component.scss']
 })
 export class ShoppingListComponent {
     private generateList = inject(GenerateShoppingList);

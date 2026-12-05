@@ -1,9 +1,33 @@
 <div class="max-w-7xl mx-auto pb-10">
 
-    <div class="mb-8">
-        <h1 class="text-3xl font-semibold text-fg-default tracking-tight">Dashboard</h1>
+    <div class="dashboard-intro mb-8">
+        <h1 class="text-3xl font-semibold text-fg-default tracking-tight"><span class="hidden md:inline">Dashboard</span><span class="md:hidden">Inicio</span></h1>
         <p class="text-fg-muted mt-1">Resumen de tu planificación nutricional.</p>
     </div>
+
+    @if (view().status === 'ready') {
+        <section class="dashboard-mobile" aria-label="Inicio móvil">
+            <div class="dashboard-today">
+                <span class="dashboard-eyebrow">EN TU MESA</span>
+                <h2>Qué almorzamos hoy</h2>
+                @if (todayLunch(); as lunch) {
+                    <p class="dashboard-lunch">{{ lunch.name }}</p>
+                } @else {
+                    <p class="dashboard-lunch">Hoy no hay almuerzo planificado</p>
+                }
+                <a routerLink="/planner">Ver calendario <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+            </div>
+
+            @if (nextLunch(); as lunch) {
+                <div class="dashboard-prep">
+                    <span class="dashboard-eyebrow">COCINA CON TIEMPO</span>
+                    <h2>Qué conviene adelantar</h2>
+                    <p>Lo próximo: {{ lunch.name }} · {{ lunch.date | date:'EEE d/MM':'+0000':'es-CL' }}</p>
+                    <a routerLink="/planner">Ver cantidades en el calendario <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                </div>
+            }
+        </section>
+    }
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 

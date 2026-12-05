@@ -24,16 +24,22 @@
         </div>
     </mat-sidenav>
 
-    <mat-sidenav-content class="bg-canvas-default flex flex-col">
+    <mat-sidenav-content class="shell-content bg-canvas-default flex flex-col">
 
         <mat-toolbar
-            class="!bg-canvas-default !text-fg-default border-b border-border-default h-16 px-4 shadow-header flex justify-between items-center">
+            class="shell-toolbar !bg-canvas-default !text-fg-default border-b border-border-default h-16 px-4 shadow-header flex justify-between items-center">
         
             <div class="flex items-center">
-                <button mat-icon-button (click)="drawer.toggle()" class="mr-2 lg:hidden text-fg-muted">
+                <button mat-icon-button (click)="drawer.toggle()" class="shell-drawer-toggle mr-2 lg:hidden text-fg-muted" aria-label="Abrir menú">
                     <mat-icon>menu</mat-icon>
                 </button>
-                <span class="text-sm font-medium text-fg-muted">Dashboard / Resumen</span>
+                <span class="hidden md:inline text-sm font-medium text-fg-muted">Dashboard / Resumen</span>
+                <a routerLink="/dashboard" class="shell-brand md:hidden">
+                    <svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32">
+                        <rect width="32" height="32" rx="9" fill="#354a35"></rect>
+                        <path d="M8 17h16M10 17a6 6 0 0112 0M16 10v1M10 20h12" fill="none" stroke="#fffaf1" stroke-width="1.6" stroke-linecap="round"></path>
+                    </svg> ComidasApp
+                </a>
             </div>
         
             <div class="flex items-center gap-3">
@@ -41,9 +47,10 @@
                     Hola, {{ userName$ | async }}
                 </span>
         
-                <button mat-icon-button [matMenuTriggerFor]="menuUser"
+                <button mat-icon-button [matMenuTriggerFor]="menuUser" aria-label="Menú de perfil"
                     class="border border-border-default rounded-full !w-10 !h-10 !p-0 !flex items-center justify-center overflow-hidden">
-                    <img [src]="userPhoto$ | async" class="!w-full !h-full object-cover rounded-full" alt="Avatar">
+                    <img [src]="userPhoto$ | async" class="hidden md:block !w-full !h-full object-cover rounded-full" alt="">
+                    <span class="shell-avatar md:hidden" aria-hidden="true">{{ (userName$ | async)?.charAt(0)?.toUpperCase() }}</span>
                 </button>
             </div>
         
@@ -59,11 +66,28 @@
             </mat-menu>
         </mat-toolbar>
 
-        <main class="flex-grow p-6 overflow-y-auto bg-white">
+        <main #mainContent class="shell-main flex-grow p-6 overflow-y-auto bg-white">
             <div class="max-w-6xl mx-auto">
                 <router-outlet></router-outlet>
             </div>
         </main>
+
+        <nav class="shell-mobile-nav" aria-label="Navegación móvil">
+            <a *ngFor="let item of mobileMenu" [routerLink]="item.link"
+                routerLinkActive="shell-tab-active" ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: false }">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    @switch (item.icon) {
+                        @case ('home') { <path d="M3.5 11 12 4l8.5 7M6 10v10h12V10m-8 10v-5h4v5"></path> }
+                        @case ('event') { <path d="M4 7h16v13H4zM8 4v5m8-5v5M4 11h16"></path> }
+                        @case ('restaurant_menu') { <path d="M5 5h5a2 2 0 012 2v13a3 3 0 00-2-1H5zM19 5h-5a2 2 0 00-2 2v13a3 3 0 012-1h5z"></path> }
+                        @case ('shopping_cart') { <path d="M3 5h2l2 10h11l2-7H6m3 11h.01m7 0h.01"></path> }
+                    }
+                </svg>
+                <span>{{ item.label }}</span>
+            </a>
+        </nav>
 
     </mat-sidenav-content>
 </mat-sidenav-container>

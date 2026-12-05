@@ -29,3 +29,24 @@
 .mat-mdc-form-field-infix {
   overflow: visible;
 }
+
+.dashboard-mobile { display: none; }
+
+@media screen and (max-width: 767.98px) {
+  .dashboard-intro { margin-bottom: 1rem; }
+  .dashboard-intro h1 { font-size: 1.4rem; }
+  .dashboard-mobile { display: grid; gap: .75rem; margin-bottom: 1rem; }
+  .dashboard-today, .dashboard-prep { padding: 1rem; border: 1px solid #d9e0ce; border-radius: 1rem; }
+  .dashboard-today { background: #354a35; color: #fffdf7; }
+  .dashboard-prep { background: #fffaf1; color: #27372b; border-color: #e6d8c5; }
+  .dashboard-eyebrow { font-size: .65rem; letter-spacing: .12em; font-weight: 750; }
+  .dashboard-today .dashboard-eyebrow { color: #e4e9d7; }
+  .dashboard-prep .dashboard-eyebrow { color: #8b4229; }
+  .dashboard-mobile h2 { margin: .2rem 0 .3rem; font-size: 1.125rem; font-weight: 750; }
+  .dashboard-lunch { font-size: 1.2rem; font-weight: 650; overflow-wrap: anywhere; }
+  .dashboard-mobile a {
+    display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem;
+    font-weight: 650; font-size: .85rem; color: inherit; text-decoration: underline; text-underline-offset: .2rem;
+  }
+  .dashboard-mobile a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}

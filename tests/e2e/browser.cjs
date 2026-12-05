@@ -221,6 +221,45 @@ async function flow(browser, base) {
     assert.match(await batch.innerText(), /\d{2}\/\d{2},\s*\d{2}\/\d{2}/);
     await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
     await expectAmount('Cebolla','165 g');
+
+    // Verify mobile behavior on narrow and standard phone widths after
+    // completing the same desktop flow with the same generated plan.
+    await page.setViewportSize({width:390,height:844});
+    const nav = page.getByRole('navigation',{name:'Navegación móvil'});
+    await nav.getByRole('link',{name:'Inicio'}).click();
+    await page.getByRole('heading',{name:'Qué almorzamos hoy'}).waitFor();
+    await page.getByRole('heading',{name:'Qué conviene adelantar'}).waitFor();
+    assert.equal(await nav.getByRole('link',{name:'Inicio'}).getAttribute('aria-current'),'page');
+    await nav.getByRole('link',{name:'Calendario'}).click();
+    const mobileCalendar = page.getByRole('region',{name:'Calendario móvil'});
+    await mobileCalendar.getByRole('heading',{name:'Vista semanal'}).waitFor();
+    if (process.env.COMIDAS_MOBILE_PREVIEW) await page.screenshot({path:process.env.COMIDAS_MOBILE_PREVIEW});
+    const lunchCard = mobileCalendar.getByRole('button',{name:/Fideos: boloñesa o nuggets/});
+    await lunchCard.getByText('1 Plato tal cual',{exact:true}).waitFor();
+    await mobileCalendar.getByRole('button',{name:'Ver mes'}).click();
+    await mobileCalendar.getByRole('heading',{name:'Vista mensual'}).waitFor();
+    assert.ok(await page.locator('.planner-month-mobile').first().isVisible());
+    await mobileCalendar.getByRole('button',{name:'Ver semana'}).click();
+    await lunchCard.click();
+    await page.getByLabel('Variante de Dani',{exact:true}).waitFor();
+    assert.equal(await nav.getByRole('link',{name:'Calendario'}).getAttribute('aria-current'),'page');
+    await nav.getByRole('link',{name:'Recetas'}).click();
+    await page.getByRole('row',{name:/Fideos: boloñesa o nuggets/}).waitFor();
+    await nav.getByRole('link',{name:'Compras'}).click();
+    const check = page.getByRole('checkbox',{name:'Marcar Cebolla',exact:true});
+    await expectAmount('Cebolla','165 g');
+    await page.getByText('165 g',{exact:true}).click();
+    assert.ok(await check.isChecked());
+    await page.setViewportSize({width:320,height:720});
+    const widths = await page.locator('main').evaluate(el => [el.clientWidth,el.scrollWidth]);
+    assert.ok(widths[1] <= widths[0] + 1, 'Compras no debe tener desplazamiento horizontal: '+widths);
+    await nav.getByRole('link',{name:'Calendario'}).click();
+    await mobileCalendar.getByRole('heading',{name:'Vista semanal'}).waitFor();
+    const navBox = await nav.boundingBox();
+    assert.ok(navBox && navBox.y + navBox.height <= 721, 'La navegación debe quedar dentro de la pantalla');
+    await page.setViewportSize({width:1280,height:720});
+    await page.getByRole('heading',{name:/Mes:/}).first().waitFor();
+    assert.equal(await nav.isVisible(),false);
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

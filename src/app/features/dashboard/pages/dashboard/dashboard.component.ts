@@ -42,6 +42,8 @@ export class DashboardComponent {
     { icon: 'shopping_cart', label: 'Ver lista', link: '/shopping-list' },
   ];
   readonly stats = computed(() => ({ plannedDays: this.view().lunches.length, totalDays: this.view().totalDays }));
+  readonly todayLunch = computed(() => this.view().lunches.find(lunch => lunch.date === localDay()));
+  readonly nextLunch = computed(() => this.view().lunches.find(lunch => lunch.date > localDay()));
   readonly recentDishes = computed(() => this.view().recent);
   readonly upcoming = computed(() => {
     const today = localDay();
