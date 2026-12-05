@@ -200,3 +200,18 @@ son referencias editables vía porciones, no recomendaciones nutricionales ni
 una validación de alergias.
 
 Pruebas del cálculo: `npm run test:pilot`.
+
+### Usar mis platos en Semana piloto
+
+**Mis platos** usa el recetario de la cuenta que inició sesión. Marca cuáles
+quieres incluir y fija cuántas porciones necesitas por almuerzo. Si anotaste
+ingredientes para una receta completa, cambia la unidad de cálculo a
+**Para la receta completa**; el piloto divide por el rendimiento de cada
+receta antes de escalar. La opción inicial es **Por porción**, como en el modelo
+de ingredientes existente. La vista solo lee el recetario y no guarda el plan.
+
+La planificación evita repetir un plato. Si tus etiquetas tienen el formato
+`acompañamiento: arroz` o `proteína: pollo`, intenta alternarlos; no adivina
+la composición de platos sin esas etiquetas. Las variantes por grupo y
+preparaciones compartidas siguen disponibles en **Semana de ejemplo**,
+sin atribuirle a recetas existentes variantes que no están registradas.

@@ -32,9 +32,9 @@ export class Dish {
     get name(): string { return this.props.name; }
     get ownerId(): string { return this.props.ownerId; }
     get servings(): number { return this.props.servings; }
-    get ingredients(): Ingredient[] { return [...this.props.ingredients]; } // Copia defensiva
+    get ingredients(): Ingredient[] { return Array.isArray(this.props.ingredients) ? [...this.props.ingredients] : []; } // Copia defensiva
     get steps(): string[] { return this.props.steps; }
-    get tags(): string[] { return this.props.tags || []; }
+    get tags(): string[] { return Array.isArray(this.props.tags) ? this.props.tags.filter(tag => typeof tag === 'string') : []; }
 
     // --- LÓGICA DE NEGOCIO (El "Poder" del Modelo Rico) ---
 

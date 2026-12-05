@@ -39,7 +39,8 @@ export function planPilot(
         const previous = index === 0 ? undefined : assigned[index - 1];
         const candidates = dishes.filter(dish => !assigned.includes(dish));
         const score = (dish: PilotDish) =>
-            Number(dish.side === previous?.side) * 2 + Number(dish.protein === previous?.protein);
+            Number(!!dish.side && dish.side === previous?.side) * 2
+            + Number(!!dish.protein && dish.protein === previous?.protein);
         const dish = candidates.reduce((best, next) => score(next) < score(best) ? next : best);
         assigned.push(dish);
         const count = (ids: readonly string[], portions: number) => {
@@ -62,6 +63,7 @@ export function planPilot(
     const ingredients = new Map<string, PilotIngredient>();
     for (const batch of batches) {
         for (const item of byId.get(batch.id)!.ingredients) {
+            if (item.amount === 0) continue;
             const key = item.name.trim().toLowerCase() + '|' + item.unit.trim().toLowerCase();
             const previous = ingredients.get(key);
             ingredients.set(key, { ...item, amount: (previous?.amount ?? 0) + item.amount * batch.portions });
