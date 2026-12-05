@@ -54,9 +54,13 @@ export class DashboardComponent {
       - (a.toPrimitives().createdAt?.getTime() || 0)).slice(0, 5);
     if (!plan) return {status:'ready', ...blank, recent};
     const names = new Map(recipes.map(recipe => [recipe.id, recipe.name]));
-    const lunches = plan.assignments.sort((a,b) => a.date.localeCompare(b.date)).map(a => ({
-      date: a.date, name: names.get(a.dishId) ?? 'Receta no disponible',
-    }));
+    const lunches = plan.assignments
+      .filter(assignment => !assignment.memberServings
+        || assignment.memberServings.some(serving => serving.mode !== 'absent'))
+      .sort((a,b) => a.date.localeCompare(b.date))
+      .map(assignment => ({
+        date: assignment.date, name: names.get(assignment.dishId) ?? 'Receta no disponible',
+      }));
     const totalDays = calendarDayCount(plan.startDate,plan.endDate);
     return {status:'ready', lunches, recent, totalDays};
   }

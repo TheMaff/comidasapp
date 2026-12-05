@@ -173,6 +173,26 @@ async function flow(browser, base) {
     await expectAmount('Fideos Secos','225 g');
     await expectAmount('Carne Molida','300 g');
     assert.equal(await page.getByText(/vuelve a elegir la variante en el calendario/).count(),0);
+
+    // A day with no diners must not count toward the dashboard or the shop.
+    await page.goto(base+'/planner/calendar'+query);
+    await openPasta();
+    for (const member of ['Ana','Ben','Cris','Dani']) {
+        await page.getByLabel('Variante de '+member,{exact:true}).selectOption('absent');
+    }
+    await page.getByRole('button',{name:'Confirmar Selección'}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    await page.getByText('Nadie almuerza',{exact:true}).waitFor();
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await expectAmount('Garbanzos Cocidos','680 g');
+    for (const item of ['Fideos Secos','Carne Molida','Nuggets De Pollo']) {
+        assert.equal(await page.getByText(item,{exact:true}).count(),0,item);
+    }
+    await page.goto(base+'/dashboard');
+    await page.locator('li').filter({hasText:'Garbanzos guisados'}).waitFor();
+    assert.equal(await page.locator('li').filter({hasText:'Fideos: boloñesa o nuggets'}).count(),0);
+    const counters = page.getByText('Planificación',{exact:true}).locator('..');
+    assert.match(await counters.innerText(), /\b1\s*\//);
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }
