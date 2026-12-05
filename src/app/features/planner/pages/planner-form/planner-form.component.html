@@ -45,9 +45,17 @@
                         </mat-form-field>
                     </div>
                     <p class="text-xs text-fg-muted mt-1">
-                        Recomendado: 7 días para una semana completa.
+                        Si faltan recetas distintas, los días restantes quedan libres. <a routerLink="/dishes">Ir a Mis recetas</a>.
                     </p>
                 </div>
+
+                <fieldset class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <legend class="mb-2 font-semibold">Porciones por almuerzo</legend>
+                    <label>Habituales <input class="block w-full rounded border p-2" type="number" min="0" max="20" formControlName="regular"></label>
+                    <label>Sin acompañamiento <input class="block w-full rounded border p-2" type="number" min="0" max="20" formControlName="withoutSides"></label>
+                    <label>Variante simple <input class="block w-full rounded border p-2" type="number" min="0" max="20" formControlName="simple"></label>
+                </fieldset>
+                <p class="text-xs text-fg-muted">Las variantes se aplican a las recetas base compatibles. En el resto, se sirve el mismo plato a todos.</p>
 
                 @if (errorMessage()) {
                     <p role="alert" class="text-sm text-red-700">{{ errorMessage() }}</p>

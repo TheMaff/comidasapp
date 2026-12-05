@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import {
-  Firestore, doc, setDoc, collection, query, where, getDocs, limit, orderBy
+  Firestore, doc, setDoc, collection, query, where, getDocs, limit, runTransaction
 } from '@angular/fire/firestore'; // 👈 Asegúrate de importar limit y orderBy
 import { MealPlanRepository } from '../../../domain/repositories/meal-plan.repository';
 import { MealPlan, MealPlanProps } from '../../../domain/entities/meal-plan';
@@ -23,7 +23,7 @@ export class MealPlanFirebaseRepository implements MealPlanRepository {
     if (snap.empty) return null;
     const d = snap.docs[0];
     const rawData = d.data() as Omit<MealPlanProps, 'id'>;
-    return MealPlan.fromPrimitives({ id: d.id, ...rawData });
+    return MealPlan.fromPrimitives({ ...rawData, id: d.id });
   }
 
   async save(plan: MealPlan): Promise<void> {
@@ -34,6 +34,17 @@ export class MealPlanFirebaseRepository implements MealPlanRepository {
       : doc(collection(this.fs, this.col));
     const dataToSave = { ...data, id: docRef.id };
     await setDoc(docRef, dataToSave, { merge: true });
+  }
+
+  async delete(ownerId: string, planId: string): Promise<void> {
+    const ref = doc(this.fs, this.col, planId);
+    await runTransaction(this.fs, async tx => {
+      const plan = await tx.get(ref);
+      if (!plan.exists() || plan.data()['ownerId'] !== ownerId) {
+        throw new Error('El calendario no existe o no pertenece a esta cuenta.');
+      }
+      tx.delete(ref);
+    });
   }
 
   // 🚨 NUEVA IMPLEMENTACIÓN
@@ -61,8 +72,8 @@ export class MealPlanFirebaseRepository implements MealPlanRepository {
 
     // Hidratamos
     return MealPlan.fromPrimitives({
-      id: d.id,
-      ...rawData
+      ...rawData,
+      id: d.id
     });
   }
 }

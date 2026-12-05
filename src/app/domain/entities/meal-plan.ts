@@ -8,12 +8,19 @@ export interface MealAssignment {
 }
 
 // DTO interno para las propiedades crudas (lo que guardamos en BD)
+export interface PlanPortions {
+    regular: number;
+    withoutSides: number;
+    simple: number;
+}
+
 export interface MealPlanProps {
     id: string;
     ownerId: string;
     startDate: string;
     endDate: string;
     assignments: MealAssignment[];
+    portions?: PlanPortions;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -31,6 +38,7 @@ export class MealPlan {
     get ownerId(): string { return this.props.ownerId; }
     get startDate(): string { return this.props.startDate; }
     get endDate(): string { return this.props.endDate; }
+    get portions(): PlanPortions { return this.props.portions ?? { regular: 1, withoutSides: 0, simple: 0 }; }
 
     // Devolvemos una copia para evitar mutaciones externas accidentales
     get assignments(): MealAssignment[] { return [...this.props.assignments]; }

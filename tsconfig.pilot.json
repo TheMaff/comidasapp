@@ -10,6 +10,7 @@
   "files": [
     "src/app/domain/entities/pilot-week.ts",
     "src/app/domain/entities/pilot-catalog.ts",
-    "src/app/features/planner/pilot/pilot-recipes.ts"
+    "src/app/domain/catalog/starter-recipes.ts",
+    "src/app/domain/catalog/plan-preparations.ts"
   ]
 }

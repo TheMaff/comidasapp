@@ -9,6 +9,6 @@ export const MEAL_PLAN_REPOSITORY = new InjectionToken<MealPlanRepository>('MEAL
 
 // PlannerService (heurística)
 export interface PlannerService {
-    proposePlan(params: { ownerId: string; startDate: string; endDate: string }): Promise<import('../domain/entities/meal-plan').MealPlan>;
+    proposePlan(params: { ownerId: string; startDate: string; endDate: string; portions?: import('../domain/entities/meal-plan').PlanPortions }): Promise<import('../domain/entities/meal-plan').MealPlan>;
 }
 export const PLANNER_SERVICE = new InjectionToken<PlannerService>('PLANNER_SERVICE');

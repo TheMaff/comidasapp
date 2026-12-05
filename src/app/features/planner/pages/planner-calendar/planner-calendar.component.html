@@ -13,17 +13,33 @@
             <button mat-stroked-button (click)="print()">
                 <mat-icon>print</mat-icon> Imprimir
             </button>
-            <button mat-stroked-button color="warn" (click)="deletePlan()">
-                <mat-icon>delete</mat-icon> Borrar
+            <button mat-stroked-button color="warn" (click)="deletePlan()" [disabled]="deleting() || loading() || !viewData()?.plan?.id">
+                <mat-icon>delete</mat-icon> {{ deleting() ? 'Borrando…' : 'Borrar calendario' }}
             </button>
         </div>
     </div>
+
+    @if (errorMessage()) { <p role="alert" class="mb-4 text-red-700">{{ errorMessage() }}</p> }
 
     <div *ngIf="loading()" class="flex justify-center py-12 print:hidden">
         <span class="text-fg-muted animate-pulse">Cargando calendario...</span>
     </div>
 
     <ng-container *ngIf="viewData() as data">
+        @if (data.plan && data.batches.length) {
+            <section class="mb-6 rounded border p-4">
+                <h3 class="font-semibold">Preparaciones del calendario</h3>
+                <ul class="mb-3 grid gap-2 sm:grid-cols-2">
+                    @for (batch of data.batches; track batch.id) {
+                        <li>{{ batch.name }}: {{ batch.portions }} porciones</li>
+                    }
+                </ul>
+                <a routerLink="/shopping-list" [queryParams]="data.currentParams" class="text-accent-default">
+                    Ver lista de compras
+                </a>
+            </section>
+        }
+
 
         <div *ngFor="let month of data.months" class="mb-8 break-inside-avoid">
 

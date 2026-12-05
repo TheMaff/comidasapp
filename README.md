@@ -188,30 +188,18 @@ Utilizamos **Gitflow simplificado** o **Feature Branch Workflow**:
 
 Hecho con ❤️, **Angular 17** y mucho **Café**.
 
-## Semana piloto
+## Recetas y calendario
 
-Desde el menú de la app, abre **Semana piloto** (`/planner/pilot`). Selecciona
-los platos de ejemplo y la cantidad de porciones por grupo. El piloto distribuye
-almuerzos sin repetir un plato, favorece variedad de acompañamientos y proteínas,
-y suma tanto las preparaciones que se reutilizan como los ingredientes de compra.
-Si hay menos platos que días, el resto queda libre. Los datos de ejemplo no se
-guardan ni modifican el recetario, perfil o calendario de Firebase. Las cantidades
-son referencias editables vía porciones, no recomendaciones nutricionales ni
-una validación de alergias.
+En **Platos → Mis recetas**, puedes agregar cinco recetas base con sus ingredientes
+y pasos. Se guardan en el recetario de tu cuenta y no reemplazan recetas existentes.
+En **Planificador**, elige fechas y porciones habituales, sin acompañamiento o con
+variante simple. Si no hay suficientes platos distintos, quedan días libres. Las
+recetas base conservan sus variantes mientras no cambies sus ingredientes; las
+recetas propias se calculan como plato completo, con ingredientes por porción.
 
-Pruebas del cálculo: `npm run test:pilot`.
+El calendario muestra las preparaciones y enlaza la lista de compras. **Borrar
+calendario** pide confirmación y elimina solo ese plan. Tus recetas se conservan.
+El inicio muestra los almuerzos del plan activo. Las cantidades son referencias
+de cocina, no recomendaciones nutricionales ni una validación de alérgenos.
 
-### Usar mis platos en Semana piloto
-
-**Mis platos** usa el recetario de la cuenta que inició sesión. Marca cuáles
-quieres incluir y fija cuántas porciones necesitas por almuerzo. Si anotaste
-ingredientes para una receta completa, cambia la unidad de cálculo a
-**Para la receta completa**; el piloto divide por el rendimiento de cada
-receta antes de escalar. La opción inicial es **Por porción**, como en el modelo
-de ingredientes existente. La vista solo lee el recetario y no guarda el plan.
-
-La planificación evita repetir un plato. Si tus etiquetas tienen el formato
-`acompañamiento: arroz` o `proteína: pollo`, intenta alternarlos; no adivina
-la composición de platos sin esas etiquetas. Las variantes por grupo y
-preparaciones compartidas siguen disponibles en **Semana de ejemplo**,
-sin atribuirle a recetas existentes variantes que no están registradas.
+Pruebas de cálculo: `npm run test:pilot`.

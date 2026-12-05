@@ -1,7 +1,8 @@
+import { starterCatalog } from '../../../domain/catalog/starter-recipes';
 // src/app/infrastructure/firebase/repositories/dish.firebase.repository.ts
 
 import { inject } from '@angular/core';
-import { Firestore, doc, getDoc, collection, query, where, getDocs, setDoc, deleteDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, collection, query, where, getDocs, setDoc, deleteDoc, writeBatch } from '@angular/fire/firestore';
 import { DishRepository } from '../../../domain/repositories/dish.repository';
 import { Dish, DishProps } from '../../../domain/entities/dish'; // 👈 Importamos la Clase Dish
 import { CreateDishDTO } from '../../../domain/dtos/create-dish.dto';
@@ -35,6 +36,20 @@ export class DishFirebaseRepository implements DishRepository {
                 ...data
             });
         });
+    }
+
+    async addStarterRecipes(ownerId: string): Promise<number> {
+        const existing = new Set((await this.listByUser(ownerId)).map(recipe => recipe.id));
+        const missing = starterCatalog(ownerId).filter(recipe => !existing.has(recipe.id));
+        if (!missing.length) return 0;
+
+        const batch = writeBatch(this.fs);
+        const now = new Date().toISOString();
+        for (const recipe of missing) {
+            batch.set(doc(this.fs, 'dishes', recipe.id), { ...recipe, createdAt: now, updatedAt: now });
+        }
+        await batch.commit();
+        return missing.length;
     }
 
     // ℹ️ Nota: create recibe DTO (sin ID) según definimos antes

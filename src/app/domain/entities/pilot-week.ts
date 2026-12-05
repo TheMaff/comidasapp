@@ -30,8 +30,6 @@ export function planPilot(
     days: number,
     withoutSides = 0
 ) {
-    const byId = new Map(preparations.map(preparation => [preparation.id, preparation]));
-    const totals = new Map<string, number>();
     const assigned: PilotDish[] = [];
     const lunches = Array.from({ length: Math.min(days, dishes.length) }, (_, index) => {
         // Una receta por semana. Si hay alternativas, no repetir el acompañamiento
@@ -43,19 +41,30 @@ export function planPilot(
             + Number(!!dish.protein && dish.protein === previous?.protein);
         const dish = candidates.reduce((best, next) => score(next) < score(best) ? next : best);
         assigned.push(dish);
-        const count = (ids: readonly string[], portions: number) => {
-            if (portions <= 0) return;
-            for (const id of new Set(ids)) {
-                if (!byId.has(id)) throw new Error('Preparación no encontrada: ' + id);
-                totals.set(id, (totals.get(id) ?? 0) + portions);
-            }
-        };
+        return dish;
+    });
+    return { lunches, ...summarizePreparations(lunches, preparations, regularPortions, simplePortions, withoutSides) };
+}
+
+export function summarizePreparations(
+    lunches: readonly PilotDish[], preparations: readonly Preparation[],
+    regularPortions: number, simplePortions: number, withoutSides = 0,
+) {
+    const byId = new Map(preparations.map(preparation => [preparation.id, preparation]));
+    const totals = new Map<string, number>();
+    const count = (ids: readonly string[], portions: number) => {
+        if (portions <= 0) return;
+        for (const id of new Set(ids)) {
+            if (!byId.has(id)) throw new Error('Preparación no encontrada: ' + id);
+            totals.set(id, (totals.get(id) ?? 0) + portions);
+        }
+    };
+    for (const dish of lunches) {
         count(dish.common, regularPortions + simplePortions + withoutSides);
         count(dish.regular.filter(id => !dish.common.includes(id)), regularPortions + withoutSides);
         count(dish.simple.filter(id => !dish.common.includes(id)), simplePortions);
         count((dish.sides ?? []).filter(id => !dish.common.includes(id) && !dish.regular.includes(id)), regularPortions);
-        return dish;
-    });
+    }
     const batches = preparations.flatMap(preparation => {
         const portions = totals.get(preparation.id);
         return portions ? [{ id: preparation.id, name: preparation.name, portions }] : [];
@@ -69,5 +78,5 @@ export function planPilot(
             ingredients.set(key, { ...item, amount: (previous?.amount ?? 0) + item.amount * batch.portions });
         }
     }
-    return { lunches, batches, ingredients: [...ingredients.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')) };
+    return { batches, ingredients: [...ingredients.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')) };
 }

@@ -50,11 +50,20 @@ export class PlannerFormComponent {
 
   form = this.fb.group({
     startDate: [new Date(), Validators.required],
-    days: [7, [Validators.required, Validators.min(1), Validators.max(30)]]
+    days: [5, [Validators.required, Validators.min(1), Validators.max(30)]],
+    regular: [2, [Validators.required, Validators.min(0), Validators.max(20), Validators.pattern(/^\d+$/)]],
+    withoutSides: [1, [Validators.required, Validators.min(0), Validators.max(20), Validators.pattern(/^\d+$/)]],
+    simple: [1, [Validators.required, Validators.min(0), Validators.max(20), Validators.pattern(/^\d+$/)]]
   });
 
   async next() {
     if (this.form.invalid) return;
+    const { regular, withoutSides, simple } = this.form.getRawValue();
+    const portions = { regular: regular ?? 0, withoutSides: withoutSides ?? 0, simple: simple ?? 0 };
+    if (portions.regular + portions.withoutSides + portions.simple < 1) {
+      this.errorMessage.set('Indica al menos una porción por almuerzo.');
+      return;
+    }
 
     this.errorMessage.set('');
     this.processing.set(true);
@@ -75,7 +84,7 @@ export class PlannerFormComponent {
 
       if (uid) {
         // Generar propuesta (si no existe)
-        await this.propose.execute(uid, startISO, endISO);
+        await this.propose.execute(uid, startISO, endISO, portions);
 
         // Navegar al calendario
         this.router.navigate(['/planner/calendar'], {

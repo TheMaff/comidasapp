@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { planPilot } = require('../.pilot-test/domain/entities/pilot-week');
-const { DISHES, PREPARATIONS } = require('../.pilot-test/features/planner/pilot/pilot-recipes');
+const { DISHES, PREPARATIONS } = require('../.pilot-test/domain/catalog/starter-recipes');
 
 test('propone cinco almuerzos distintos y evita repetir acompañamiento si hay alternativas', () => {
     const { lunches } = planPilot(DISHES, PREPARATIONS, 3, 1, 5);

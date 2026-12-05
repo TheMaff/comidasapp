@@ -1,6 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { PlannerService } from '../../core/tokens';
-import { MealPlan, MealAssignment } from '../../domain/entities/meal-plan';
+import { MealPlan, MealAssignment, PlanPortions } from '../../domain/entities/meal-plan';
+import { adaptPilotCatalog } from '../../domain/entities/pilot-catalog';
+import { planPilot } from '../../domain/entities/pilot-week';
 import { Dish } from '../../domain/entities/dish'; // 👈 Importamos la Entidad
 import { USER_REPOSITORY, DISH_REPOSITORY } from '../../core/tokens';
 import { DishRepository } from '../../domain/repositories/dish.repository';
@@ -32,8 +34,8 @@ export class SimpleHeuristicPlannerService implements PlannerService {
   private userRepo = inject<UserRepository>(USER_REPOSITORY);
   private dishesRepo = inject<DishRepository>(DISH_REPOSITORY);
 
-  async proposePlan(params: { ownerId: string; startDate: string; endDate: string }): Promise<MealPlan> {
-    const { ownerId, startDate, endDate } = params;
+  async proposePlan(params: { ownerId: string; startDate: string; endDate: string; portions?: PlanPortions }): Promise<MealPlan> {
+    const { ownerId, startDate, endDate, portions } = params;
 
     // 1) Datos base
     const profile = await this.userRepo.get(ownerId);
@@ -53,7 +55,8 @@ export class SimpleHeuristicPlannerService implements PlannerService {
     const compatible = dishes.filter((dish: Dish) => {
       // Usamos los tags de la entidad. 
       // Nota: Si quieres validar ingredientes específicos, podrías iterar dish.ingredients aquí.
-      const tags = dish.tags.map(t => t.toLowerCase());
+      const tags = [...dish.tags.map(t => t.trim().toLowerCase()),
+        ...dish.ingredients.map(i => typeof i?.name === 'string' ? i.name.trim().toLowerCase() : '')];
 
       // Verificamos si algún tag coincide con una alergia/intolerancia
       // (Asumiendo que etiquetas como "Gluten" o "Nueces" estarían en los tags)
@@ -94,26 +97,17 @@ export class SimpleHeuristicPlannerService implements PlannerService {
       d = addDays(d, 1);
     }
 
-    const assignments: MealAssignment[] = [];
-    const window = 3;
-
-    for (const date of dates) {
-      if (scored.length === 0) break; // Seguridad si no hay platos
-
-      // Round-robin simple basado en el índice
-      let picked = scored[assignments.length % scored.length].dish;
-
-      // Intento de evitar repetición en ventana de días
-      for (const cand of scored) {
-        const recent = assignments.slice(-window).some(a => a.dishId === cand.dish.id);
-        if (!recent) {
-          picked = cand.dish;
-          break;
-        }
-      }
-
-      assignments.push({ date, dishId: picked.id });
-    }
+    const catalog = adaptPilotCatalog(scored.map(candidate => candidate.dish), 'per-serving');
+    const metadata = new Map(catalog.dishes.map(dish => [dish.id, dish]));
+    // Los platos se pueden planificar aunque no tengan ingredientes completos.
+    // En ese caso no sumarán a la lista de compras.
+    const options = scored.map(({ dish }) => {
+      const known = metadata.get('catalog:' + dish.id);
+      return { id: dish.id, name: dish.name, side: known?.side ?? '',
+        protein: known?.protein ?? '', common: [], regular: [], simple: [] };
+    });
+    const ordered = planPilot(options, [], 0, 0, dates.length).lunches;
+    const assignments: MealAssignment[] = ordered.map((dish, index) => ({ date: dates[index], dishId: dish.id }));
 
     // Retornamos usando el Factory Method de la Entidad Rica
     return MealPlan.fromPrimitives({
@@ -122,6 +116,7 @@ export class SimpleHeuristicPlannerService implements PlannerService {
       startDate,
       endDate,
       assignments,
+      ...(portions ? { portions } : {}),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     });

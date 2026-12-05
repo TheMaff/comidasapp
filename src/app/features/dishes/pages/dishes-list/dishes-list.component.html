@@ -1,12 +1,21 @@
 <div class="mb-6 flex justify-between items-center">
     <div>
-        <h2 class="text-2xl font-semibold text-fg-default">Mis Recetas</h2>
+        <h2 class="text-2xl font-semibold text-fg-default">Mis recetas</h2>
         <p class="text-sm text-fg-muted">Gestiona tu catálogo de platos.</p>
     </div>
     <a routerLink="new"
         class="bg-primary-default hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium transition-colors no-underline flex items-center gap-2 shadow-sm">
         <mat-icon class="icon-sm">add</mat-icon> Nueva receta
     </a>
+</div>
+
+<div class="mb-5">
+    <button type="button" mat-stroked-button (click)="importStarter()" [disabled]="importing() || loading()">
+        {{ importing() ? 'Agregando…' : 'Agregar recetas base' }}
+    </button>
+    <p class="mt-2 text-sm text-fg-muted">Agrega cinco recetas con ingredientes y pasos, sin reemplazar las que ya tienes.</p>
+    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
 </div>
 
 <div class="border border-border-default rounded-md overflow-hidden overflow-hidden shadow-sm">
@@ -53,7 +62,7 @@
         </tr>
     </table>
 
-    <div *ngIf="data()?.length === 0" class="p-8 text-center text-fg-muted">
+    <div *ngIf="!loading() && !error() && data().length === 0" class="p-8 text-center text-fg-muted">
         No tienes recetas creadas aún.
     </div>
 </div>

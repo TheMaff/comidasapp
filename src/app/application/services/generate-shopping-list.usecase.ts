@@ -3,6 +3,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MealPlanRepository } from '../../domain/repositories/meal-plan.repository';
 import { DishRepository } from '../../domain/repositories/dish.repository';
+import { preparationsForPlan } from '../../domain/catalog/plan-preparations';
 import { ShoppingList } from '../../domain/entities/shopping-list';
 import { MEAL_PLAN_REPOSITORY, DISH_REPOSITORY } from '../../core/tokens';
 
@@ -31,24 +32,8 @@ export class GenerateShoppingList {
         // Mapa rápido para buscar plato por ID
         const dishesMap = new Map(dishes.map(d => [d!.id, d!]));
 
-        // 4. Instanciar nuestra Entidad de Dominio
-        const shoppingList = new ShoppingList();
-
-        // 5. Recorrer el plan día por día y sumar ingredientes
-        for (const assignment of plan.assignments) {
-            const dish = dishesMap.get(assignment.dishId);
-            if (!dish) continue;
-
-            // Por cada ingrediente del plato, lo agregamos a la lista inteligente
-            dish.ingredients.forEach(ing => {
-                shoppingList.addItem({
-                    name: ing.name,
-                    amount: ing.amount,
-                    unit: ing.unit
-                });
-            });
-        }
-
-        return shoppingList;
-    }
+        const list = new ShoppingList();
+    for (const item of preparationsForPlan(plan, dishesMap).ingredients) list.addItem(item);
+    return list;
+  }
 }

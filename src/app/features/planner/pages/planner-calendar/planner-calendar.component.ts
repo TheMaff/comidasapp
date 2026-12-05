@@ -12,6 +12,7 @@ import { DishRepository } from 'src/app/domain/repositories/dish.repository';
 import { MealPlanRepository } from 'src/app/domain/repositories/meal-plan.repository';
 
 import { AuthService } from 'src/app/services/auth.service';
+import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
 import { Dish } from 'src/app/domain/entities/dish';
 import { MealPlan } from 'src/app/domain/entities/meal-plan';
 import { SaveMealPlan } from 'src/app/application/services/save-meal-plan.usecase';
@@ -70,6 +71,9 @@ export class PlannerCalendarComponent {
 
   // Estado UI
   loading = signal<boolean>(true);
+  deleting = signal(false);
+  errorMessage = signal('');
+  private currentUser = toSignal(this.auth.user$, { initialValue: null });
 
   // --- REACTIVIDAD ---
 
@@ -82,7 +86,7 @@ export class PlannerCalendarComponent {
 
   // 2. Transformamos ese flujo en los datos que necesita la vista (ViewModel)
   private dataStream$ = this.sources$.pipe(
-    tap(() => this.loading.set(true)),
+    tap(() => { this.loading.set(true); this.errorMessage.set(''); }),
     switchMap(async ([user, params, visualEndStr]) => {
       const uid = user!.uid;
 
@@ -165,6 +169,7 @@ export class PlannerCalendarComponent {
       return {
         plan,
         dishesMap,
+        batches: plan ? preparationsForPlan(plan, dishesMap).batches : [],
         months,
         gridDates, // Todas las celdas
         planStartStr: startStr, // Para saber dónde empieza lo editable
@@ -172,6 +177,11 @@ export class PlannerCalendarComponent {
         currentParams: { start: startStr, days: planDays },
         canLoadNextMonth: this.visualEndDateISO() < this.maxAllowedDateISO // ¿Podemos mostrar más?
       };
+    }),
+    catchError(() => {
+      this.loading.set(false);
+      this.errorMessage.set('No se pudo cargar el calendario.');
+      return of(null);
     }),
     tap(() => this.loading.set(false))
   );
@@ -278,11 +288,20 @@ export class PlannerCalendarComponent {
   }
 
   async deletePlan() {
-    if (confirm('¿Estás seguro de eliminar toda esta planificación?')) {
-      // Aquí llamarías a this.mealPlanRepo.delete(id)
-      // Como no tenemos el método en el repo aún, simulamos limpieza
-      // O podrías actualizar el plan borrando assignments.
-      alert('Funcionalidad de borrar pendiente de conectar con Repo');
+    const plan = this.viewData()?.plan;
+    const uid = this.currentUser()?.uid;
+    if (!uid || !plan?.id || plan.ownerId !== uid || this.deleting()) return;
+    if (!confirm('¿Borrar este calendario? Tus recetas y otros calendarios se conservarán.')) return;
+
+    this.deleting.set(true);
+    this.errorMessage.set('');
+    try {
+      await this.mealPlanRepo.delete(uid, plan.id);
+      await this.router.navigate(['/planner/settings'], { replaceUrl: true });
+    } catch {
+      this.errorMessage.set('No se pudo borrar el calendario. Revisa la conexión y tus permisos antes de reintentar.');
+    } finally {
+      this.deleting.set(false);
     }
   }
 

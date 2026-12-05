@@ -50,3 +50,29 @@ test('no incluye ingredientes de cantidad cero en la compra', () => {
     })], 'per-serving');
     assert.deepEqual(planPilot(dishes, preparations, 4, 0, 5).ingredients, []);
 });
+
+const { MealPlan } = require('../.pilot-test/domain/entities/meal-plan');
+const { starterCatalog } = require('../.pilot-test/domain/catalog/starter-recipes');
+const { preparationsForPlan } = require('../.pilot-test/domain/catalog/plan-preparations');
+
+test('el calendario real reúne la boloñesa de dos platos y las variantes', () => {
+    const starter = starterCatalog('familia');
+    assert.equal(starter.length, 5);
+    assert.ok(starter.every(d => d.ownerId === 'familia' && d.steps.length > 0));
+    assert.ok(starter.every(d => !starterCatalog('otra').some(other => other.id === d.id)));
+    const chosen = starter.filter(d => d.id.endsWith('fideos-bolo') || d.id.endsWith('lasana-bolo'));
+    const plan = MealPlan.fromPrimitives({
+        id:'plan', ownerId:'familia', startDate:'2026-12-07', endDate:'2026-12-08',
+        assignments:chosen.map((d,i) => ({date:'2026-12-0' + (7+i),dishId:d.id})),
+        portions:{regular:2,withoutSides:1,simple:1},
+    });
+    const byId = new Map(chosen.map(d => [d.id,Dish.fromPrimitives(d)]));
+    const result = preparationsForPlan(plan, byId);
+    assert.equal(result.batches.find(item => item.id === 'bolo').portions, 6);
+    assert.equal(result.batches.find(item => item.id === 'nuggets').portions, 2);
+    assert.equal(result.ingredients.find(item => item.name === 'Carne molida').amount, 570);
+    const changed = chosen[0];
+    byId.set(changed.id,Dish.fromPrimitives({...changed,ingredients:[{name:'Pollo',unit:'g',amount:100}]}));
+    const edited = preparationsForPlan(plan, byId);
+    assert.equal(edited.ingredients.find(item => item.name === 'Pollo').amount, 400);
+});
