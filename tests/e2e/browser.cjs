@@ -316,6 +316,35 @@ async function flow(browser, base) {
     await heroIcon.waitFor();
     assert.match(await heroIcon.getAttribute('src'), /food-icons\/chicken\.svg$/);
     await heroIcon.evaluate(img => img.decode());
+
+    await nav.getByRole('link',{name:'Recetas'}).click();
+    const recipesFilter = page.getByRole('group',{name:'Filtrar recetas'});
+    await recipesFilter.getByRole('button',{name:'Probadas (0)',exact:true}).click();
+    await page.getByText(/Aún no guardas recetas en Probadas/).waitFor();
+    await recipesFilter.getByRole('button',{name:'Todas',exact:true}).click();
+    await pastaRow.getByRole('button',{name:'Lo cociné',exact:true}).click();
+    await pastaRow.getByText('Probada',{exact:true}).waitFor();
+    assert.equal(await pastaRow.locator('img').evaluate(img=>getComputedStyle(img).filter),'none');
+    await recipesFilter.getByRole('button',{name:'Probadas (1)',exact:true}).click();
+    assert.equal(await page.getByRole('row',{name:/Garbanzos guisados/}).count(),0);
+    await pastaRow.getByRole('button',{name:'Nota de cocina',exact:true}).click();
+    const noteDialog = page.getByRole('dialog',{name:'Nota para la próxima'});
+    await noteDialog.getByLabel('Tu nota (opcional)',{exact:true}).fill('Hacer el doble de boloñesa.');
+    await noteDialog.getByRole('checkbox',{name:'Salvó la semana',exact:true}).check();
+    await noteDialog.getByRole('button',{name:'Guardar nota',exact:true}).click();
+    await pastaRow.getByText('Hacer el doble de boloñesa.',{exact:true}).waitFor();
+    await pastaRow.getByText('Salvó la semana',{exact:true}).waitFor();
+
+    await pastaRow.getByRole('link',{name:'Editar'}).click();
+    await page.getByRole('button',{name:'Guardar Receta'}).click();
+    await page.waitForURL('**/dishes');
+    await recipesFilter.getByRole('button',{name:'Probadas (1)',exact:true}).click();
+    await pastaRow.getByText('Hacer el doble de boloñesa.',{exact:true}).waitFor();
+    await pastaRow.getByText('Salvó la semana',{exact:true}).waitFor();
+    if (process.env.COMIDAS_PROBADAS_PREVIEW) {
+        await pastaRow.locator('img').evaluate(img => img.decode());
+        await page.screenshot({path:process.env.COMIDAS_PROBADAS_PREVIEW});
+    }
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

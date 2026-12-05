@@ -7,5 +7,7 @@ export interface DishRepository {
     addCatalogRecipe(ownerId: string, catalogId: string): Promise<boolean>;
     create(dishData: CreateDishDTO): Promise<void>;
     update(dish: Dish): Promise<void>;
+    recordCooking(ownerId: string, id: string, day: string): Promise<void>;
+    updateCookingNote(ownerId: string, id: string, note: string, weekSaver: boolean): Promise<void>;
     delete(id: string, ownerId: string): Promise<void>;
 }

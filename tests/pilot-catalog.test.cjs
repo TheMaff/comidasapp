@@ -119,3 +119,19 @@ test('elige, sugiere y recupera el ícono local de una receta', () => {
     assert.equal(recipeIcon('Fideos con boloñesa','../externo').id,'pasta');
     assert.equal(foodIconUrl('plate'),'assets/food-icons/plate.svg');
 });
+
+test('registrar una receta probada es idempotente y conserva su nota al cocinarla otra vez', () => {
+    const dish = recipe();
+    assert.equal(dish.cookingRecord,null);
+    assert.throws(() => dish.withCookingNote('nota',false));
+    const first = dish.markCooked('2026-12-05');
+    assert.deepEqual(first,{firstCookedOn:'2026-12-05',note:'',weekSaver:false});
+    const recorded = Dish.fromPrimitives({...dish.toPrimitives(),cookingRecord:first});
+    const note = recorded.withCookingNote('  Hacer el doble de boloñesa  ',true);
+    const annotated = Dish.fromPrimitives({...dish.toPrimitives(),cookingRecord:note});
+    assert.deepEqual(annotated.markCooked('2026-12-06'), {
+        firstCookedOn:'2026-12-05',note:'Hacer el doble de boloñesa',weekSaver:true,
+    });
+    assert.throws(() => annotated.withCookingNote('a'.repeat(281),false),RangeError);
+    assert.equal(annotated.withCookingNote('',false).weekSaver,false);
+});

@@ -1,4 +1,5 @@
 import { Ingredient } from '../value-objects/ingredient';
+import { isCalendarDay } from '../value-objects/calendar-day';
 
 export interface Nutrition {
     kcal: number;
@@ -7,12 +8,21 @@ export interface Nutrition {
     fat: number;      // g
 }
 
+export const COOKING_NOTE_LIMIT = 280;
+
+export interface CookingRecord {
+    firstCookedOn: string;
+    note: string;
+    weekSaver: boolean;
+}
+
 export interface DishProps {
     id: string;
     ownerId: string;
     name: string;
     servings: number;
     iconId?: string | null;
+    cookingRecord?: CookingRecord;
     ingredients: Ingredient[];
     steps: string[];
     nutrition?: Nutrition;
@@ -33,6 +43,26 @@ export class Dish {
     get name(): string { return this.props.name; }
     get ownerId(): string { return this.props.ownerId; }
     get iconId(): string | null { return typeof this.props.iconId === 'string' ? this.props.iconId : null; }
+    get cookingRecord(): CookingRecord | null {
+        const record = this.props.cookingRecord;
+        if (!record || typeof record.firstCookedOn !== 'string' || !isCalendarDay(record.firstCookedOn)) return null;
+        return {firstCookedOn:record.firstCookedOn, note:typeof record.note === 'string' ? record.note.slice(0,COOKING_NOTE_LIMIT) : '',
+            weekSaver:record.weekSaver === true};
+    }
+
+    markCooked(day: string): CookingRecord {
+        if (!isCalendarDay(day)) throw new RangeError('Fecha de cocina no válida.');
+        return this.cookingRecord ?? {firstCookedOn:day, note:'', weekSaver:false};
+    }
+
+    withCookingNote(note: string, weekSaver: boolean): CookingRecord {
+        const current = this.cookingRecord;
+        if (!current) throw new Error('Primero marca la receta como cocinada.');
+        const clean = note.trim();
+        if (clean.length > COOKING_NOTE_LIMIT) throw new RangeError('La nota es demasiado larga.');
+        return {...current, note:clean, weekSaver};
+    }
+
     get servings(): number { return this.props.servings; }
     get ingredients(): Ingredient[] { return Array.isArray(this.props.ingredients) ? [...this.props.ingredients] : []; } // Copia defensiva
     get steps(): string[] { return this.props.steps; }

@@ -272,3 +272,11 @@ nombre, fijar el plato genérico o elegir uno de los íconos de comida. La elecc
 se muestra en Mis recetas, en el calendario móvil y en Inicio. Guardamos un
 identificador local, no una URL; los SVG están incluidos en la app.
 Íconos de [OpenMoji](https://openmoji.org/), [CC BY-SA 4.0](src/assets/food-icons/LICENSE-OpenMoji.txt).
+
+### Recetas probadas
+
+En **Mis recetas → Todas**, marca **Lo cociné** para añadir esa receta a
+**Probadas**. La fecha de la primera vez queda registrada una sola vez.
+La **Nota de cocina** es opcional y se puede cambiar, igual que la etiqueta
+**Salvó la semana**. Son registros privados de tu cuenta: no hay puntos,
+rachas ni evaluaciones de lo que comes.

@@ -4,7 +4,7 @@ import { catalogRecipeForOwner } from '../../../domain/catalog/public-catalog';
 import { inject } from '@angular/core';
 import { Firestore, doc, getDoc, collection, query, where, getDocs, setDoc, runTransaction, Timestamp } from '@angular/fire/firestore';
 import { DishRepository } from '../../../domain/repositories/dish.repository';
-import { Dish, DishProps } from '../../../domain/entities/dish'; // 👈 Importamos la Clase Dish
+import { CookingRecord, Dish, DishProps } from '../../../domain/entities/dish'; // 👈 Importamos la Clase Dish
 import { CreateDishDTO } from '../../../domain/dtos/create-dish.dto';
 
 export class DishFirebaseRepository implements DishRepository {
@@ -65,12 +65,34 @@ export class DishFirebaseRepository implements DishRepository {
         const plainData = dish.toPrimitives();
 
         // Removemos el ID del payload para no duplicarlo dentro del documento si no quieres
-        const { id, ...rest } = plainData;
+        // The cooking log is updated independently so recipe edits cannot overwrite it.
+        const { id, cookingRecord, ...rest } = plainData;
 
         await setDoc(doc(this.fs, `dishes/${id}`), {
             ...rest,
             updatedAt: new Date().toISOString()
         }, { merge: true });
+    }
+
+    private async changeCookingRecord(ownerId: string, id: string, change: (dish: Dish) => CookingRecord): Promise<void> {
+        const ref = doc(this.fs, 'dishes', id);
+        await runTransaction(this.fs, async tx => {
+            const current = (await tx.get(ref)).data() as Omit<DishProps,'id'> | undefined;
+            if (!current || current.ownerId !== ownerId) throw new Error('Receta no disponible.');
+            const next = change(this.hydrate(id,current));
+            if (next.firstCookedOn !== current.cookingRecord?.firstCookedOn
+                || next.note !== current.cookingRecord?.note || next.weekSaver !== current.cookingRecord?.weekSaver) {
+                tx.update(ref,{cookingRecord:next});
+            }
+        });
+    }
+
+    recordCooking(ownerId: string, id: string, day: string) {
+        return this.changeCookingRecord(ownerId,id,dish => dish.markCooked(day));
+    }
+
+    updateCookingNote(ownerId: string, id: string, note: string, weekSaver: boolean) {
+        return this.changeCookingRecord(ownerId,id,dish => dish.withCookingNote(note,weekSaver));
     }
 
     async delete(id: string, ownerId: string): Promise<void> {

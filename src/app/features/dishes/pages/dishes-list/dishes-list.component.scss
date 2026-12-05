@@ -1,0 +1,23 @@
+
+.recipe-collection { background:#fff8ee; border:1px solid #e5d6c1; border-radius:.85rem; padding:.75rem; margin-bottom:.75rem; color:#293b2c; }
+.recipe-collection p { font-size:.82rem; margin:.45rem 0 0; }
+.collection-switch,.cooking-actions { display:flex; gap:.45rem; flex-wrap:wrap; }
+.collection-switch button,.cooking-actions button {
+  min-height:2.75rem; border:1px solid #d3c5b2; border-radius:.65rem; padding:.27rem .55rem;
+  background:#fffdf8; color:#344b34; font-weight:700; font-size:.8rem;
+}
+.collection-switch button[aria-pressed='true'] { background:#354a35; color:#fffaf1; border-color:#354a35; }
+.recipe-collection button:focus-visible,.cooking-actions button:focus-visible { outline:2px solid #8b4229; outline-offset:1px; }
+.recipe-icon-untried { filter:grayscale(100%); }
+.recipe-name { min-width:0; overflow-wrap:anywhere; }
+.cooked-badge { display:inline-block; margin:.15rem .25rem .15rem 0; padding:.08rem .35rem; border-radius:.4rem; background:#e7eddf; color:#344d33; font-size:.68rem; }
+.badge-week { background:#f4e4cc; color:#753f23; }
+.cooking-note-preview { display:block; font-size:.77rem; color:#594c3a; font-weight:400; }
+.cooking-actions { justify-content:flex-end; align-items:center; }
+.cooking-actions a { display:flex; min-height:2.5rem; align-items:center; }
+.cooking-actions button:disabled { opacity:.6; }
+@media screen and (max-width:767.98px) {
+  .recipe-list-top { flex-wrap:wrap; gap:.6rem; }
+  .recipe-table th,.recipe-table td { padding-left:.5rem; padding-right:.5rem; }
+  .cooking-actions { gap:.1rem .45rem; }
+}
