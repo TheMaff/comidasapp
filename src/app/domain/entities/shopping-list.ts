@@ -9,6 +9,7 @@ export interface ShoppingItem {
 }
 
 export class ShoppingList {
+    readonly omittedRecipes = new Set<string>();
     private _items: Map<string, ShoppingItem> = new Map();
 
     constructor(initialItems: ShoppingItem[] = []) {

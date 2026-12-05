@@ -1,0 +1,31 @@
+<section class="mx-auto max-w-6xl space-y-5">
+  <header>
+    <a routerLink="/dishes" class="text-accent-default">← Mis recetas</a>
+    <h1 class="mt-2 text-3xl font-semibold">Catálogo de recetas</h1>
+    <p class="text-fg-muted">Busca una receta, revisa sus ingredientes y agrega solo las que quieras usar en tu calendario.</p>
+  </header>
+  <label class="block">Buscar por plato o ingrediente
+    <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" class="block w-full rounded border p-2" placeholder="Por ejemplo, garbanzos">
+  </label>
+  @if (feedback()) { <p role="status">{{ feedback() }}</p> }
+  @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
+  <div class="grid gap-4 sm:grid-cols-2">
+    @for (recipe of visible(); track recipe.id) {
+      <article class="rounded-md border border-border-default bg-white p-4 shadow-sm">
+        <h2 class="text-lg font-semibold">{{ recipe.name }}</h2>
+        <details class="my-3">
+          <summary class="cursor-pointer">Ingredientes y preparación</summary>
+          <ul class="ml-4 mt-2 list-disc">
+            @for (item of recipe.ingredients; track $index) { <li>{{ item.amount }} {{ item.unit }} de {{ item.name }}</li> }
+          </ul>
+          <ol class="ml-4 mt-2 list-decimal">
+            @for (step of recipe.steps; track $index) { <li>{{ step }}</li> }
+          </ol>
+        </details>
+        <button type="button" class="rounded border p-2" [disabled]="!!processing() || added().has(recipe.id)" (click)="add(recipe.id)">
+          {{ added().has(recipe.id) ? 'En Mis recetas' : processing() === recipe.id ? 'Agregando…' : 'Agregar a Mis recetas' }}
+        </button>
+      </article>
+    } @empty { <p role="status">No encontré recetas para esa búsqueda.</p> }
+  </div>
+</section>

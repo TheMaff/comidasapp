@@ -8,7 +8,10 @@ export class UserFirebaseRepository implements UserRepository {
 
     async get(uid: string): Promise<UserProfile | null> {
         const snap = await getDoc(doc(this.fs, `users/${uid}`));
-        return snap.exists() ? (snap.data() as UserProfile) : null;
+        if (!snap.exists()) return null;
+        const data = snap.data() as Partial<UserProfile>;
+        return {...data, uid, members: Array.isArray(data.members) ? data.members : [] };
+
     }
     async upsert(profile: UserProfile): Promise<void> {
         await setDoc(doc(this.fs, `users/${profile.uid}`), profile, { merge: true });

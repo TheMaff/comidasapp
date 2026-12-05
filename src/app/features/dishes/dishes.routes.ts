@@ -5,6 +5,7 @@ import { DishCreateComponent } from './pages/dishes-create/dishes-create.compone
 
 const routes: Routes = [
   { path: '', component: DishesListComponent },
+  { path: 'catalogo', loadComponent: () => import('./pages/recipe-catalog/recipe-catalog.component').then(m => m.RecipeCatalogComponent) },
   { path: 'new', component: DishCreateComponent },
   
   {

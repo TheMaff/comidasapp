@@ -2,7 +2,7 @@ import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest, from, of } from 'rxjs';
+import { combineLatest, firstValueFrom, from, of } from 'rxjs';
 import { switchMap, map, tap, filter, catchError } from 'rxjs/operators';
 
 // Capas de Dominio y Aplicación
@@ -13,6 +13,9 @@ import { MealPlanRepository } from 'src/app/domain/repositories/meal-plan.reposi
 
 import { AuthService } from 'src/app/services/auth.service';
 import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
+import { ConfirmActionComponent } from 'src/app/shared/confirm-action/confirm-action.component';
+import { DeleteMealPlan } from 'src/app/application/services/delete-meal-plan.usecase';
+import { operationError } from 'src/app/application/services/operation-error';
 import { Dish } from 'src/app/domain/entities/dish';
 import { MealPlan } from 'src/app/domain/entities/meal-plan';
 import { SaveMealPlan } from 'src/app/application/services/save-meal-plan.usecase';
@@ -57,6 +60,7 @@ export class PlannerCalendarComponent {
   private auth = inject(AuthService);
   private getPlanUC = inject(GetMealPlanByRange);
   private dialog = inject(MatDialog);
+  private removePlan = inject(DeleteMealPlan);
   private savePlanUC = inject(SaveMealPlan);
   private dishesRepo = inject(DISH_REPOSITORY) as DishRepository;
   private mealPlanRepo = inject(MEAL_PLAN_REPOSITORY) as MealPlanRepository;
@@ -291,15 +295,19 @@ export class PlannerCalendarComponent {
     const plan = this.viewData()?.plan;
     const uid = this.currentUser()?.uid;
     if (!uid || !plan?.id || plan.ownerId !== uid || this.deleting()) return;
-    if (!confirm('¿Borrar este calendario? Tus recetas y otros calendarios se conservarán.')) return;
+    const confirmed = await firstValueFrom(this.dialog.open(ConfirmActionComponent, {
+      data:{title:'Borrar calendario', detail:'Solo se eliminará este calendario. Tus recetas y otros calendarios se conservarán.', action:'Borrar calendario'},
+      autoFocus:'first-tabbable',
+    }).afterClosed());
+    if (!confirmed) return;
 
     this.deleting.set(true);
     this.errorMessage.set('');
     try {
-      await this.mealPlanRepo.delete(uid, plan.id);
+      await this.removePlan.execute(uid, plan.id);
       await this.router.navigate(['/planner/settings'], { replaceUrl: true });
-    } catch {
-      this.errorMessage.set('No se pudo borrar el calendario. Revisa la conexión y tus permisos antes de reintentar.');
+    } catch (error) {
+      this.errorMessage.set(operationError(error,'borrar este calendario'));
     } finally {
       this.deleting.set(false);
     }

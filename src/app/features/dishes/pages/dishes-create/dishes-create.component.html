@@ -11,7 +11,12 @@
                 class="px-4 py-2 border border-border-default rounded-md overflow-hidden text-sm font-medium text-fg-default hover:bg-canvas-subtle transition-colors no-underline flex items-center">
                 Cancelar
             </a>
-            <button (click)="save()" [disabled]="form.invalid || saving() || loading() || !!error()"
+            @if (dishId && !loading() && !error()) {
+                <button type="button" mat-stroked-button color="warn" [disabled]="removing() || saving()" (click)="remove()">
+                    {{ removing() ? 'Eliminando…' : 'Eliminar receta' }}
+                </button>
+            }
+            <button (click)="save()" [disabled]="form.invalid || saving() || removing() || loading() || !!error()"
                 class="bg-primary-default hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                 <span *ngIf="saving()"
                     class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full block"></span>
@@ -21,6 +26,7 @@
     </div>
 
     @if (loading()) { <p role="status">Cargando receta…</p> }
+    @if (removeError()) { <p role="alert" class="text-red-700">{{ removeError() }}</p> }
     @if (error()) { <p role="alert">{{ error() }}</p> }
     <form *ngIf="!loading() && !error()" [formGroup]="form" class="space-y-6">
 

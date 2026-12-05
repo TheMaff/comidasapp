@@ -190,16 +190,23 @@ Hecho con ❤️, **Angular 17** y mucho **Café**.
 
 ## Recetas y calendario
 
-En **Platos → Mis recetas**, puedes agregar cinco recetas base con sus ingredientes
-y pasos. Se guardan en el recetario de tu cuenta y no reemplazan recetas existentes.
+En **Platos → Mis recetas → Explorar catálogo**, puedes revisar una colección
+inicial de 12 platos incluidos en la app y guardar solo los que elijas. Las
+copias se guardan en Firestore en el recetario de tu cuenta. El catálogo
+general de esta versión no se administra todavía desde Firestore.
 En **Planificador**, elige fechas y porciones habituales, sin acompañamiento o con
 variante simple. Si no hay suficientes platos distintos, quedan días libres. Las
 recetas base conservan sus variantes mientras no cambies sus ingredientes; las
 recetas propias se calculan como plato completo, con ingredientes por porción.
 
-El calendario muestra las preparaciones y enlaza la lista de compras. **Borrar
+El calendario muestra los almuerzos y enlaza la lista de compras de ese plan.
+En **Cuánto cocinar para este calendario** puedes desplegar los totales de
+preparación. Los avisos de compras distinguen recetas sin ingredientes válidos. **Borrar
 calendario** pide confirmación y elimina solo ese plan. Tus recetas se conservan.
 El inicio muestra los almuerzos del plan activo. Las cantidades son referencias
 de cocina, no recomendaciones nutricionales ni una validación de alérgenos.
 
 Pruebas de cálculo: `npm run test:pilot`.
+
+Las reglas de Firestore distinguen creación, edición y borrado: solo el dueño
+puede leer, editar o borrar sus platos y planes; no se puede cambiar su dueño.

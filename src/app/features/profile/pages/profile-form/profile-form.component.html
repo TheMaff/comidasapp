@@ -5,7 +5,7 @@
             <h2 class="text-2xl font-semibold text-fg-default">Perfil y Familia</h2>
             <p class="text-sm text-fg-muted">Gestiona los integrantes y sus preferencias nutricionales.</p>
         </div>
-        <button (click)="save()" [disabled]="form.invalid || saving()"
+        <button (click)="save()" [disabled]="form.invalid || saving() || loading() || !!loadError()"
             class="bg-primary-default hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
             <mat-icon *ngIf="!saving()" class="icon-sm">save</mat-icon>
             <span *ngIf="saving()"
@@ -18,7 +18,11 @@
         Cargando perfil...
     </div>
 
-    <form *ngIf="!loading()" [formGroup]="form">
+    @if (loadError()) {
+        <p role="alert" class="text-red-700">{{ loadError() }}</p>
+        <button mat-stroked-button type="button" (click)="load()">Reintentar</button>
+    }
+    <form *ngIf="!loading() && !loadError()" [formGroup]="form">
 
         <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm mb-6">
             <div class="p-4 border-b border-border-default bg-canvas-subtle">

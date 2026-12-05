@@ -1,8 +1,8 @@
-import { starterCatalog } from '../../../domain/catalog/starter-recipes';
+import { catalogRecipeForOwner } from '../../../domain/catalog/public-catalog';
 // src/app/infrastructure/firebase/repositories/dish.firebase.repository.ts
 
 import { inject } from '@angular/core';
-import { Firestore, doc, getDoc, collection, query, where, getDocs, setDoc, deleteDoc, writeBatch } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, collection, query, where, getDocs, setDoc, runTransaction } from '@angular/fire/firestore';
 import { DishRepository } from '../../../domain/repositories/dish.repository';
 import { Dish, DishProps } from '../../../domain/entities/dish'; // 👈 Importamos la Clase Dish
 import { CreateDishDTO } from '../../../domain/dtos/create-dish.dto';
@@ -38,18 +38,13 @@ export class DishFirebaseRepository implements DishRepository {
         });
     }
 
-    async addStarterRecipes(ownerId: string): Promise<number> {
-        const existing = new Set((await this.listByUser(ownerId)).map(recipe => recipe.id));
-        const missing = starterCatalog(ownerId).filter(recipe => !existing.has(recipe.id));
-        if (!missing.length) return 0;
-
-        const batch = writeBatch(this.fs);
+    async addCatalogRecipe(ownerId: string, catalogId: string): Promise<boolean> {
+        const recipe = catalogRecipeForOwner(ownerId, catalogId);
+        if (!recipe) throw new Error('No se encontró la receta en el catálogo.');
+        if ((await this.listByUser(ownerId)).some(dish => dish.id === recipe.id)) return false;
         const now = new Date().toISOString();
-        for (const recipe of missing) {
-            batch.set(doc(this.fs, 'dishes', recipe.id), { ...recipe, createdAt: now, updatedAt: now });
-        }
-        await batch.commit();
-        return missing.length;
+        await setDoc(doc(this.fs, 'dishes', recipe.id), { ...recipe, createdAt:now, updatedAt:now });
+        return true;
     }
 
     // ℹ️ Nota: create recibe DTO (sin ID) según definimos antes
@@ -81,7 +76,12 @@ export class DishFirebaseRepository implements DishRepository {
         }, { merge: true });
     }
 
-    async delete(id: string): Promise<void> {
-        await deleteDoc(doc(this.fs, `dishes/${id}`));
+    async delete(id: string, ownerId: string): Promise<void> {
+        const ref = doc(this.fs, 'dishes', id);
+        await runTransaction(this.fs, async tx => {
+            const dish = await tx.get(ref);
+            if (!dish.exists() || dish.data()['ownerId'] !== ownerId) throw new Error('Receta no disponible.');
+            tx.delete(ref);
+        });
     }
 }

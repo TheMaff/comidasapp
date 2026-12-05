@@ -9,6 +9,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { ManageCatalog } from '../../../../application/services/manage-catalog.usecase';
+import { operationError } from '../../../../application/services/operation-error';
+import { ConfirmActionComponent } from '../../../../shared/confirm-action/confirm-action.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Dominio
@@ -40,6 +44,8 @@ export class DishCreateComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private manage = inject(ManageCatalog);
   private snackBar = inject(MatSnackBar);
 
   readonly dishId = this.route.snapshot.paramMap.get('dishId');
@@ -47,6 +53,8 @@ export class DishCreateComponent implements OnInit {
   loading = signal(!!this.dishId);
   error = signal('');
   saving = signal(false);
+  removing = signal(false);
+  removeError = signal('');
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -104,6 +112,28 @@ export class DishCreateComponent implements OnInit {
 
   removeStep(index: number) {
     this.steps.removeAt(index);
+  }
+
+  async remove() {
+    if (!this.editing || this.removing() || this.saving()) return;
+    const recipe = this.editing;
+    const confirmed = await firstValueFrom(this.dialog.open(ConfirmActionComponent, {
+      data:{title:'Eliminar receta', detail:'Se eliminará de Mis recetas. Si está en algún calendario, sus ingredientes se quitarán de la lista de compras.', action:'Eliminar receta'},
+      autoFocus:'first-tabbable',
+    }).afterClosed());
+    if (!confirmed) return;
+    this.removing.set(true);
+    this.removeError.set('');
+    try {
+      const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean)));
+      if (user.uid !== recipe.ownerId) throw new Error('Receta no disponible.');
+      await this.manage.remove(user.uid,recipe.id);
+      await this.router.navigateByUrl('/dishes');
+    } catch (error) {
+      this.removeError.set(operationError(error,'eliminar esta receta'));
+    } finally {
+      this.removing.set(false);
+    }
   }
 
   async save() {

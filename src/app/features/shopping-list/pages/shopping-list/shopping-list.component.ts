@@ -1,9 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { switchMap, tap, map, filter } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
+import { switchMap, tap, filter, catchError } from 'rxjs/operators';
+import { combineLatest, from, of } from 'rxjs';
 
 // Material
 import { MatCardModule } from '@angular/material/card';
@@ -14,6 +14,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Dominio
+import { operationError } from 'src/app/application/services/operation-error';
 import { GenerateShoppingList } from 'src/app/application/services/generate-shopping-list.usecase';
 import { AuthService } from 'src/app/services/auth.service';
 import { ShoppingList } from 'src/app/domain/entities/shopping-list';
@@ -48,33 +49,34 @@ export class ShoppingListComponent {
     private snackBar = inject(MatSnackBar);
 
     loading = signal(true);
+    error = signal('');
 
     // --- Flujo Reactivo ---
     private dataStream$ = combineLatest([
         this.auth.user$.pipe(filter(u => !!u)),
         this.route.queryParams
     ]).pipe(
-        tap(() => this.loading.set(true)),
-        switchMap(async ([user, params]) => {
-            // Por defecto: Hoy y los próximos 7 días (igual que el planner)
-            const start = params['start'] || new Date().toISOString().slice(0, 10);
-            const days = +(params['days'] || 7);
-
-            // Calculamos fecha fin
-            const endDate = new Date(start);
-            endDate.setUTCDate(endDate.getUTCDate() + (days - 1));
-            const endStr = endDate.toISOString().slice(0, 10);
-
-            // 🔥 LLAMADA AL CASO DE USO
-            const list = await this.generateList.execute(user!.uid, start, endStr);
-
-            return { list, start, days };
-        }),
+        tap(() => { this.loading.set(true); this.error.set(''); }),
+        switchMap(([user, params]) => from(this.load(user!.uid,params['start'],params['days'])).pipe(
+            catchError(error => { this.error.set(operationError(error,'cargar la lista')); return of(null); })
+        )),
         tap(() => this.loading.set(false))
     );
 
+    private async load(uid:string, date?:string, span?:string) {
+        const active = !date || !span ? await this.generateList.activeRange(uid) : null;
+        const start = active?.startDate || date || new Date().toLocaleDateString('sv-SE');
+        const days = active ? Math.round((Date.parse(active.endDate)-Date.parse(start))/86400000)+1 : Number(span || 7);
+        const end = new Date(start);
+        if (!Number.isFinite(end.getTime()) || !Number.isInteger(days) || days <= 0 || days > 90) throw Error('Rango inválido.');
+        end.setUTCDate(end.getUTCDate()+days-1);
+        const list = await this.generateList.execute(uid,start,end.toISOString().slice(0,10));
+        return { list, start, days };
+    }
+
     // Signal principal con los datos
     viewData = toSignal(this.dataStream$, { initialValue: null });
+    omissions = computed(() => [...(this.viewData()?.list.omittedRecipes ?? [])].join(', '));
 
     // --- Acciones UI ---
 

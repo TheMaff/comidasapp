@@ -10,12 +10,11 @@
 </div>
 
 <div class="mb-5">
-    <button type="button" mat-stroked-button (click)="importStarter()" [disabled]="importing() || loading()">
-        {{ importing() ? 'Agregando…' : 'Agregar recetas base' }}
-    </button>
-    <p class="mt-2 text-sm text-fg-muted">Agrega cinco recetas con ingredientes y pasos, sin reemplazar las que ya tienes.</p>
-    @if (notice()) { <p role="status">{{ notice() }}</p> }
-    @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
+    <a mat-stroked-button routerLink="catalogo">Explorar catálogo</a>
+    @if (error()) {
+        <p role="alert" class="text-red-700">{{ error() }}</p>
+        <button type="button" mat-button (click)="retry()">Reintentar</button>
+    }
 </div>
 
 <div class="border border-border-default rounded-md overflow-hidden overflow-hidden shadow-sm">

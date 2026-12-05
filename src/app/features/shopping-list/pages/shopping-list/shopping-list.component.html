@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
             <h2 class="text-2xl font-semibold text-fg-default">Lista de Compras</h2>
-            <p class="text-sm text-fg-muted">Ingredientes necesarios para tu plan semanal.</p>
+            <p class="text-sm text-fg-muted">Ingredientes de los platos asignados a tu calendario, sumados según sus porciones. No incluye platos que no estén en el calendario.</p>
         </div>
 
         <div class="flex items-center bg-white border border-border-default rounded-md shadow-sm">
@@ -20,6 +20,11 @@
         </div>
     </div>
 
+    @if (error()) { <p role="alert" class="mb-4 text-red-700">{{ error() }}</p> }
+    @if (viewData()?.list?.omittedRecipes?.size) {
+        <p role="status" class="mb-4 rounded border p-3">No se pudieron sumar los ingredientes de: {{ omissions() }}.</p>
+    }
+
     <div *ngIf="loading()" class="py-12 flex justify-center">
         <div class="flex flex-col items-center gap-3 text-fg-muted">
             <span
@@ -35,7 +40,7 @@
             <mat-icon class="text-fg-muted">remove_shopping_cart</mat-icon>
         </div>
         <h3 class="text-base font-semibold text-fg-default">Tu lista está vacía</h3>
-        <p class="text-sm text-fg-muted mb-6">No hay comidas planificadas para esta semana.</p>
+        <p class="text-sm text-fg-muted mb-6">No hay ingredientes calculables en este calendario.</p>
         <a routerLink="/planner"
             class="bg-primary-DEFAULT hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm no-underline inline-flex items-center gap-2">
             <mat-icon class="icon-sm">calendar_today</mat-icon> Ir al Planificador

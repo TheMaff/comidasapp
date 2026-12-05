@@ -15,6 +15,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 
 // Servicios / Casos de Uso
+import { operationError } from '../../../../application/services/operation-error';
+import type { FamilyMember } from '../../../../domain/entities/user-profile';
 import { GetUserProfile } from '../../../../application/services/get-user-profile.usecase';
 import { SaveUserProfile } from '../../../../application/services/save-user-profile.usecase';
 import { AuthService } from '../../../../services/auth.service';
@@ -49,6 +51,7 @@ export class ProfileFormComponent implements OnInit {
   // Estados Reactivos (Signals)
   loading = signal(true);
   saving = signal(false);
+  loadError = signal('');
 
   // Formulario (Misma estructura que tenías)
   form = this.fb.group({
@@ -59,65 +62,43 @@ export class ProfileFormComponent implements OnInit {
 
   get members() { return this.form.get('members') as FormArray; }
 
-  // Helper para crear miembros (Tu lógica original)
-  newMember() {
+  newMember(member?: FamilyMember) {
+    const birth = member?.birthDate;
+    const date = typeof birth === 'string' ? new Date(birth.slice(0,10) + 'T12:00:00') : null;
     return this.fb.group({
-      id: [crypto.randomUUID()],
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      birthDate: ['', Validators.required],
-      heightCm: [null],
-      weightKg: [null],
-      allergies: [''],
-      intolerances: [''],
-      preferences: ['']
+      id: [member?.id || crypto.randomUUID()],
+      name: [member?.name ?? '', [Validators.required, Validators.minLength(2)]],
+      birthDate: [date && Number.isFinite(date.getTime()) ? date : null, Validators.required],
+      heightCm: [member?.heightCm ?? null],
+      weightKg: [member?.weightKg ?? null],
+      allergies: [(member?.allergies ?? []).join(', ')],
+      intolerances: [(member?.intolerances ?? []).join(', ')],
+      preferences: [(member?.preferences ?? []).join(', ')],
     });
   }
 
   addMember() { this.members.push(this.newMember()); }
   removeMember(i: number) { this.members.removeAt(i); }
 
-  async ngOnInit() {
+  ngOnInit() { void this.load(); }
+
+  async load() {
     this.loading.set(true);
+    this.loadError.set('');
     try {
-      // 1. Obtener usuario (Tu lógica original preservada)
       const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean), take(1)));
-      const uid = user!.uid;
-
-      // 2. Obtener perfil
-      const profile = await this.getP.execute(uid);
-
-      this.members.clear(); // Limpiar siempre antes de llenar
-
-      if (profile) {
-        this.form.patchValue({
-          displayName: profile.displayName ?? '',
-          // budget: profile.budget // Si tuvieras este campo
-        });
-
-        for (const m of profile.members) {
-          this.members.push(this.fb.group({
-            ...m,
-            // Convertir Arrays a String para el Input
-            allergies: (m.allergies ?? []).join(', '),
-            intolerances: (m.intolerances ?? []).join(', '),
-            preferences: (m.preferences ?? []).join(', ')
-          }));
-        }
-      } else {
-        // Primera vez
-        this.form.patchValue({ displayName: user.displayName ?? '' });
-        this.members.push(this.newMember());
-      }
-    } catch (e) {
-      console.error('Error cargando perfil', e);
-      this.snackBar.open('Error cargando el perfil', 'Cerrar');
+      const profile = await this.getP.execute(user.uid);
+      this.members.clear();
+      this.form.patchValue({displayName:profile?.displayName ?? user.displayName ?? ''});
+      for (const member of (profile?.members ?? [])) this.members.push(this.newMember(member));
       if (this.members.length === 0) this.members.push(this.newMember());
-    } finally {
-      this.loading.set(false);
-    }
+    } catch (error) {
+      this.loadError.set(operationError(error,'cargar el perfil'));
+    } finally { this.loading.set(false); }
   }
 
   async save() {
+    if (this.loading() || this.loadError()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -125,7 +106,7 @@ export class ProfileFormComponent implements OnInit {
 
     this.saving.set(true);
     try {
-      const uid = (await firstValueFrom(this.auth.user$))?.uid!;
+      const uid = (await firstValueFrom(this.auth.user$.pipe(filter(Boolean), take(1)))).uid;
 
       // Transformación de datos (Tu lógica original preservada)
       const membersData = this.members.controls.map(c => {
@@ -134,6 +115,7 @@ export class ProfileFormComponent implements OnInit {
 
         return {
           ...v,
+          birthDate: (v.birthDate as Date).toLocaleDateString('sv-SE'),
           allergies: split(v.allergies),
           intolerances: split(v.intolerances),
           preferences: split(v.preferences)
@@ -149,7 +131,7 @@ export class ProfileFormComponent implements OnInit {
       this.snackBar.open('Perfil guardado correctamente', 'OK', { duration: 3000 });
     } catch (e) {
       console.error(e);
-      this.snackBar.open('Error al guardar', 'Cerrar');
+      this.snackBar.open(operationError(e,'guardar el perfil'), 'Cerrar');
     } finally {
       this.saving.set(false);
     }

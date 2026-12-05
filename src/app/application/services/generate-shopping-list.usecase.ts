@@ -12,6 +12,8 @@ export class GenerateShoppingList {
     private planRepo = inject<MealPlanRepository>(MEAL_PLAN_REPOSITORY);
     private dishRepo = inject<DishRepository>(DISH_REPOSITORY);
 
+    activeRange(ownerId:string) { return this.planRepo.findActivePlan(ownerId); }
+
     async execute(ownerId: string, startDate: string, endDate: string): Promise<ShoppingList> {
         // 1. Obtener el plan de comidas del rango
         const plan = await this.planRepo.getByRange(ownerId, startDate, endDate);
@@ -33,6 +35,14 @@ export class GenerateShoppingList {
         const dishesMap = new Map(dishes.map(d => [d!.id, d!]));
 
         const list = new ShoppingList();
+    for (const id of uniqueDishIds) {
+      const recipe = dishesMap.get(id);
+      if (!recipe) list.omittedRecipes.add('Receta eliminada o no disponible');
+      else if (!recipe.ingredients.length || recipe.ingredients.some(ingredient =>
+        typeof ingredient?.name !== 'string' || !ingredient.name.trim() || typeof ingredient.unit !== 'string'
+        || !ingredient.unit.trim() || !Number.isFinite(ingredient.amount) || ingredient.amount < 0
+      )) list.omittedRecipes.add(recipe.name);
+    }
     for (const item of preparationsForPlan(plan, dishesMap).ingredients) list.addItem(item);
     return list;
   }

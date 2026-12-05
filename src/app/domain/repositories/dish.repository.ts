@@ -4,8 +4,8 @@ import { CreateDishDTO } from '../dtos/create-dish.dto';
 export interface DishRepository {
     getById(id: string): Promise<Dish | null>;
     listByUser(userId: string): Promise<Dish[]>;
-    addStarterRecipes(ownerId: string): Promise<number>;
+    addCatalogRecipe(ownerId: string, catalogId: string): Promise<boolean>;
     create(dishData: CreateDishDTO): Promise<void>;
     update(dish: Dish): Promise<void>;
-    delete(id: string): Promise<void>;
+    delete(id: string, ownerId: string): Promise<void>;
 }
