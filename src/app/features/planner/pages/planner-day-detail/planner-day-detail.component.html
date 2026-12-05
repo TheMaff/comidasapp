@@ -39,6 +39,9 @@
                             </label>
                             @if (personal) {
                                 <p class="text-sm text-fg-muted mt-2">Cada integrante que almuerza suma una porción. Los acompañamientos se eligen desde Mis recetas.</p>
+                                @if (hasUnavailableVariants) {
+                                    <p role="status" class="text-sm text-amber-800">La receta cambió. Elige nuevamente las variantes marcadas para completar la lista de compras.</p>
+                                }
                                 @for (member of members; track member.id) {
                                     @if (selections[member.id]; as selection) {
                                         <fieldset class="border-b py-3">
@@ -48,6 +51,9 @@
                                                     Variante
                                                     <select [attr.aria-label]="'Variante de ' + member.name" [value]="selection.mode" (change)="changeMode(member.id, $any($event.target).value)"
                                                         class="block w-full border rounded px-2 py-2">
+                                                        @if (!isModeAvailable(selection.mode)) {
+                                                            <option [value]="selection.mode" disabled selected>Variante no disponible</option>
+                                                        }
                                                         @for (option of options; track option.value) {
                                                             <option [value]="option.value" [selected]="option.value === selection.mode">{{ option.label }}</option>
                                                         }
@@ -83,7 +89,7 @@
                         class="px-4 py-2 border border-border-default rounded-md text-sm font-medium text-fg-default hover:bg-canvas-subtle transition-colors no-underline flex items-center">
                         Cancelar
                     </a>
-                    <button (click)="save()" [disabled]="saving || !selectedDishId || !plan"
+                    <button (click)="save()" [disabled]="saving || !selectedDishId || !plan || hasUnavailableVariants"
                         class="bg-primary-DEFAULT hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                         <span *ngIf="saving"
                             class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full block"></span>

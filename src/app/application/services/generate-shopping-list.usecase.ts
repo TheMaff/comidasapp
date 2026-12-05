@@ -43,7 +43,11 @@ export class GenerateShoppingList {
         || !ingredient.unit.trim() || !Number.isFinite(ingredient.amount) || ingredient.amount < 0
       )) list.omittedRecipes.add(recipe.name);
     }
-    for (const item of preparationsForPlan(plan, dishesMap).ingredients) list.addItem(item);
+    const { ingredients, variantWarnings } = preparationsForPlan(plan, dishesMap);
+    for (const issue of variantWarnings) {
+      list.omittedRecipes.add(issue.name + ' (' + issue.date + ': vuelve a elegir la variante en el calendario)');
+    }
+    for (const item of ingredients) list.addItem(item);
     return list;
   }
 }

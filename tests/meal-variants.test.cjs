@@ -60,3 +60,19 @@ test('detecta restricciones declaradas en la base, variante o receta extra', () 
     assert.equal(matchesRestriction(salad, member('lechuga')), true);
     assert.equal(matchesRestriction(salad, member('leche')), false);
 });
+
+test('editar la receta conserva las porciones normales y señala la variante que ya no puede calcular', () => {
+    const plan = newPlan();
+    plan.assignDish(date, pasta.id, [person('a','regular'), person('b','regular'),
+        person('c','regular'), person('d','simple',salad.id)]);
+    const original = pasta.toPrimitives();
+    const edited = Dish.fromPrimitives({...original, ingredients: original.ingredients.map(ingredient =>
+        ingredient.name === 'Carne molida' ? {...ingredient, amount: 100} : ingredient)});
+    const result = preparationsForPlan(plan, new Map([...recipes, [edited.id, edited]]));
+    const totals = Object.fromEntries(result.ingredients.map(item => [item.name, item.amount]));
+    assert.equal(totals['Fideos secos'], 225);
+    assert.equal(totals['Carne molida'], 300);
+    assert.equal(totals['Nuggets de pollo'], undefined);
+    assert.equal(totals['Lechuga'], 40);
+    assert.deepEqual(result.variantWarnings, [{date, name:pasta.name}]);
+});

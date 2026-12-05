@@ -54,6 +54,15 @@ export class PlannerDayDetailComponent implements OnInit {
     return recipe ? servingOptions(recipe) : [];
   }
 
+  isModeAvailable(mode: ServingMode) {
+    return this.options.some(option => option.value === mode);
+  }
+
+  get hasUnavailableVariants() {
+    const modes = new Set(this.options.map(option => option.value));
+    return this.personal && Object.values(this.selections).some(selection => !modes.has(selection.mode));
+  }
+
   changeRecipe(dishId: string | null) {
     this.selectedDishId = dishId;
     this.setPersonal(this.personal);

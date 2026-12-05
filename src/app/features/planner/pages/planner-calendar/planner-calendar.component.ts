@@ -97,8 +97,9 @@ export class PlannerCalendarComponent {
     const end = addCalendarDays(start,days-1);
     const {plan,dishes} = await this.planner.forRange(uid,start,end);
     const dishesMap = new Map(dishes.map(dish => [dish.id,dish]));
-    return {plan, dishesMap, planStartStr:start, planEndStr:end,
-      currentParams:{start,days}, batches:plan ? preparationsForPlan(plan,dishesMap).batches : []};
+    const summary = plan ? preparationsForPlan(plan,dishesMap) : null;
+    return {plan, dishesMap, planStartStr:start, planEndStr:end, currentParams:{start,days},
+      batches:summary?.batches ?? [], variantWarnings:summary?.variantWarnings ?? []};
   }
 
   loadNextMonth() {

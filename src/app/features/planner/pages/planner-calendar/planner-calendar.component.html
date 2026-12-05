@@ -108,6 +108,18 @@
         @if (data.plan) {
             <div class="mb-6 rounded border p-4">
                 <a routerLink="/shopping-list" [queryParams]="data.currentParams" class="text-accent-default">Ver ingredientes para comprar</a>
+                @if (data.variantWarnings.length) {
+                    <p role="status" class="mt-2 text-sm text-amber-800">Hay porciones pendientes: una receta cambió y su variante ya no está disponible.</p>
+                    <ul class="text-sm">
+                        @for (issue of data.variantWarnings; track issue.date) {
+                            <li>
+                                <a [routerLink]="['/planner/day', issue.date]" [queryParams]="data.currentParams">
+                                    Revisar {{ issue.name }} ({{ issue.date }})
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
                 @if (data.batches.length) {
                     <details class="mt-3">
                         <summary class="cursor-pointer font-semibold">Cuánto cocinar para este calendario</summary>

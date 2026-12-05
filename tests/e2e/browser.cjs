@@ -143,6 +143,36 @@ async function flow(browser, base) {
     await expectAmount('Fideos Secos','225 g');
     await expectAmount('Carne Molida','190 g');
     await expectAmount('Nuggets De Pollo','110 g');
+    const shopping = page.url();
+    await page.goto(base+'/dishes');
+    await page.getByRole('row',{name:/Fideos: boloñesa o nuggets/}).getByRole('link',{name:'Editar'}).click();
+    const ingredients = page.locator('[formarrayname="ingredients"]');
+    await page.waitForFunction(() => Array.from(document.querySelectorAll(
+        '[formarrayname="ingredients"] input[formcontrolname="name"]'
+    )).some(input => input.value === 'Carne molida'));
+    const meat = await ingredients.locator('input[formcontrolname="name"]').evaluateAll(inputs =>
+        inputs.findIndex(input => input.value === 'Carne molida'));
+    assert.ok(meat >= 0);
+    await ingredients.locator('input[formcontrolname="amount"]').nth(meat).fill('100');
+    await page.getByRole('button',{name:'Guardar Receta'}).click();
+    await page.waitForURL('**/dishes');
+    await page.goto(shopping);
+    await page.getByText(/vuelve a elegir la variante en el calendario/).waitFor();
+    await expectAmount('Fideos Secos','150 g');
+    await expectAmount('Carne Molida','200 g');
+    assert.equal(await page.getByText('Nuggets De Pollo',{exact:true}).count(),0);
+    const query = new URL(shopping).search;
+    await page.goto(base+'/planner/calendar'+query);
+    await page.getByRole('link',{name:/Revisar Fideos: boloñesa o nuggets/}).click();
+    assert.equal(await page.getByLabel('Variante de Dani',{exact:true}).inputValue(),'simple');
+    assert.ok(await page.getByRole('button',{name:'Confirmar Selección'}).isDisabled());
+    await page.getByLabel('Variante de Dani',{exact:true}).selectOption('regular');
+    await page.getByRole('button',{name:'Confirmar Selección'}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await expectAmount('Fideos Secos','225 g');
+    await expectAmount('Carne Molida','300 g');
+    assert.equal(await page.getByText(/vuelve a elegir la variante en el calendario/).count(),0);
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

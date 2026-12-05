@@ -83,7 +83,10 @@ export class ShoppingListComponent {
      * Copia la lista al portapapeles en formato texto
      */
     copyToClipboard(list: ShoppingList) {
-        const text = list.items
+        const warning = list.omittedRecipes.size
+            ? 'Lista parcial. Faltan ingredientes de: ' + [...list.omittedRecipes].join('; ') + '\n\n'
+            : '';
+        const text = warning + list.items
             .map(i => `- [ ] ${i.amount} ${i.unit} ${i.name}`)
             .join('\n');
 
