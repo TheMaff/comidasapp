@@ -210,3 +210,19 @@ Pruebas de cálculo: `npm run test:pilot`.
 
 Las reglas de Firestore distinguen creación, edición y borrado: solo el dueño
 puede leer, editar o borrar sus platos y planes; no se puede cambiar su dueño.
+
+### Pruebas de calendario y flujo completo
+
+- `npm run test:pilot` incluye validación de fechas, fin de mes y cambio de hora
+  en Chile.
+- Para probar autenticación, recetario, calendario y compras desde Chromium:
+  instala las dependencias de la app con `npm ci` y después ejecuta:
+
+  ```sh
+  npm --prefix tests/e2e ci
+  npm --prefix tests/e2e run install:browser
+  npm --prefix tests/e2e test
+  ```
+
+  El emulador de Firestore requiere Java 21. La prueba usa el proyecto local
+  `demo-comidasapp` en los puertos 9099 y 8088 y no lee ni escribe datos reales.

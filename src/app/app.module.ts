@@ -5,7 +5,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { provideAuth, getAuth } from '@angular/fire/auth';
+import { provideAuth, getAuth, connectAuthEmulator } from '@angular/fire/auth';
 
 import { ErrorHandlerService } from './core/error-handling/error-handler.service';
 
@@ -32,7 +32,14 @@ import { environment } from '../environments/environment';
   providers: [
     // FirebaseModule,
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-    provideAuth(() => getAuth()),
+    provideAuth(() => {
+      const auth = getAuth();
+      if (environment.useFirebaseEmulators) {
+        if (!auth.app.options.projectId?.startsWith('demo-')) throw new Error('Se requiere un proyecto demo.');
+        connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings:true });
+      }
+      return auth;
+    }),
 
     { provide: ErrorHandler, useClass: ErrorHandlerService }
   ]

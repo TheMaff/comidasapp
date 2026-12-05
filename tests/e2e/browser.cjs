@@ -1,0 +1,139 @@
+const assert = require('node:assert/strict');
+const { createServer } = require('node:http');
+const { readFile } = require('node:fs/promises');
+const { resolve, extname, sep } = require('node:path');
+const { chromium } = require('playwright');
+
+const AUTH = 'http://127.0.0.1:9099';
+const FIRESTORE = 'http://127.0.0.1:8088/v1/projects/demo-comidasapp/databases/(default)/documents';
+const ROOT = resolve(__dirname,'../../dist/e2e');
+const PASSWORD = 'solo-para-el-emulador-2026';
+const TYPES = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+
+function server() {
+    return createServer(async (req,res) => {
+        try {
+            const pathname = new URL(req.url,'http://localhost').pathname;
+            const target = resolve(ROOT,'.'+pathname);
+            if (target !== ROOT && !target.startsWith(ROOT+sep)) {res.writeHead(403).end();return;}
+            const file = extname(target) ? target : resolve(ROOT,'index.html');
+            const bytes = await readFile(file);
+            res.writeHead(200,{'Content-Type':TYPES[extname(file)] || 'application/octet-stream'}).end(bytes);
+        } catch { res.writeHead(404).end(); }
+    });
+}
+
+async function register(email) {
+    const response = await fetch(AUTH+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-only',{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({email,password:PASSWORD,returnSecureToken:true}),
+    });
+    assert.equal(response.status,200);
+    return response.json();
+}
+
+async function flow(browser, base) {
+    const email = 'flujo@example.test';
+    await register(email);
+    const context = await browser.newContext({timezoneId:'America/Santiago'});
+    // The test must never contact a real Firebase project.
+    await context.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1'
+        ? route.continue() : route.abort());
+    const page = await context.newPage();
+    const runtimeErrors = [];
+    page.on('pageerror',error=>runtimeErrors.push(error.message));
+    page.on('console',message=>{
+        if (message.type()==='error' && /NG0100|ExpressionChangedAfterItHasBeenChecked/.test(message.text())) {
+            runtimeErrors.push(message.text());
+        }
+    });
+    await page.goto(base+'/dishes');
+    await page.waitForURL('**/login');
+    await page.locator('#email').fill(email);
+    await page.locator('#password').fill(PASSWORD);
+    await page.locator('button[type=submit]').click();
+    await page.waitForURL('**/dashboard');
+    await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
+    await page.getByText('Acciones Rápidas',{exact:true}).waitFor();
+
+    await page.goto(base+'/profile');
+    await page.locator('input[formcontrolname="displayName"]').waitFor();
+
+    const addRecipe = async () => {
+        await page.goto(base+'/dishes/catalogo');
+        await page.getByRole('searchbox').fill('garbanzos');
+        await page.getByRole('button',{name:'Agregar a Mis recetas'}).click();
+    };
+    await addRecipe();
+    await page.getByText('Receta agregada a Mis recetas.').waitFor();
+    await addRecipe();
+    await page.getByText('Esta receta ya está en Mis recetas.').waitFor();
+    await page.goto(base+'/dishes');
+    const recipe = page.getByRole('row',{name:/Garbanzos guisados/});
+    await recipe.waitFor();
+    assert.equal(await page.getByRole('row').count(),2);
+    await recipe.getByRole('link',{name:'Editar'}).click();
+    await page.getByPlaceholder('Ej: Lentejas con chorizo').waitFor();
+    await page.getByRole('button',{name:'Guardar Receta'}).click();
+    await page.waitForURL('**/dishes');
+
+    await page.goto(base+'/planner/settings');
+    await page.getByRole('button',{name:'Generar Plan',exact:true}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    const calendar = page.url();
+    await page.getByText('Garbanzos guisados',{exact:true}).waitFor();
+    await page.getByText('Cuánto cocinar para este calendario').click();
+    await page.getByText('Garbanzos guisados: 4 porciones').waitFor();
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await page.getByText('680 g',{exact:true}).waitFor();
+
+    await page.goto(calendar);
+    const confirm = async (action) => {
+        await page.getByRole('button',{name:/Borrar calendario/}).click();
+        await page.getByRole('dialog').getByRole('button',{name:action}).click();
+    };
+    await confirm('Cancelar');
+    await page.getByText('Garbanzos guisados',{exact:true}).waitFor();
+    await confirm('Borrar calendario');
+    await page.waitForURL('**/planner/settings');
+    await page.goto(base+'/dishes');
+    await recipe.waitFor();
+    assert.deepEqual(runtimeErrors,[]);
+    await context.close();
+}
+
+async function ownerRules() {
+    const owner = await register('dueno@example.test');
+    const other = await register('otro@example.test');
+    const headers = user => ({authorization:'Bearer '+user.idToken,'content-type':'application/json'});
+    const record = user => JSON.stringify({fields:{ownerId:{stringValue:user.localId}}});
+    for (const collection of ['dishes','mealPlans']) {
+        const endpoint = FIRESTORE+'/'+collection;
+        const url = endpoint+'/propiedad';
+        const create = await fetch(endpoint+'?documentId=propiedad',{method:'POST',headers:headers(owner),body:record(owner)});
+        assert.equal(create.status,200);
+        for (const method of ['GET','DELETE','PATCH']) {
+            const payload = method === 'PATCH' ? {body:record(other)} : {};
+            assert.equal((await fetch(url,{method,headers:headers(other),...payload})).status,403);
+        }
+        assert.equal((await fetch(url,{method:'DELETE',headers:headers(owner)})).status,200);
+    }
+}
+
+(async()=>{
+    const app=server();
+    await new Promise((done,fail)=>app.once('error',fail).listen(0,'127.0.0.1',done));
+    let browser;
+    try {
+        browser=await chromium.launch({
+            ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+                ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {}),
+        });
+        await flow(browser,'http://127.0.0.1:'+app.address().port);
+        await ownerRules();
+        console.log('OK: flow with Firebase emulators and record ownership rules');
+    } finally {
+        await browser?.close();
+        app.close();
+    }
+})().catch(error=>{console.error(error);process.exitCode=1;});

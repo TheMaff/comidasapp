@@ -43,3 +43,11 @@ Thumbs.db
 
 # Pilot domain test output
 /.pilot-test/
+
+# Local Firebase emulator outputs
+/firestore-debug.log
+/firebase-debug.log*
+/ui-debug.log
+/.firebase/
+
+/tests/e2e/node_modules/

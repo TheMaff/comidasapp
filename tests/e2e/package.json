@@ -1,0 +1,12 @@
+{
+  "name": "comidasapp-e2e",
+  "private": true,
+  "scripts": {
+    "install:browser": "playwright install chromium",
+    "test": "node run.cjs"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.38.1",
+    "playwright": "1.65.2"
+  }
+}

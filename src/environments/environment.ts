@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  useFirebaseEmulators: false,
   firebaseConfig: {
     apiKey: "AIzaSyBA_9cKTG9i_lB9neftIp0Ns_5YfUvk_nc",
     authDomain: "mealsapp-6d3f4.firebaseapp.com",

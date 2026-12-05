@@ -8,8 +8,10 @@ export class UserService {
     private app = inject(FirebaseApp);
 
     async ensureProfile(u: User) {
-        const { getFirestore, doc, setDoc, getDoc, serverTimestamp } = await import('firebase/firestore');
-        const ref = doc(getFirestore(this.app), `users/${u.uid}`);
+        const [{doc,setDoc,getDoc,serverTimestamp},{configuredFirestore}] = await Promise.all([
+            import('firebase/firestore'), import('../infrastructure/firebase/configured-firestore'),
+        ]);
+        const ref = doc(configuredFirestore(this.app), `users/${u.uid}`);
         const snap = await getDoc(ref);
         if (!snap.exists()) {
             await setDoc(ref, {

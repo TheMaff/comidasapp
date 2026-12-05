@@ -11,7 +11,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { AppShellComponent } from './app-shell/app-shell.component';
 
-import { getFirestore, provideFirestore } from '@angular/fire/firestore';
+import { configuredFirestore } from '../infrastructure/firebase/configured-firestore';
+import { provideFirestore } from '@angular/fire/firestore';
 import { authGuard } from '../guards/auth.guard';
 import { DISH_REPOSITORY, MEAL_PLAN_REPOSITORY, PLANNER_SERVICE, USER_REPOSITORY } from '../core/tokens';
 import { DishFirebaseRepository } from '../infrastructure/firebase/repositories/dish.firebase.repository';
@@ -37,7 +38,7 @@ const routes: Routes = [{
     component: AppShellComponent,
     canActivate: [authGuard],
     providers: [
-        provideFirestore(() => getFirestore()),
+        provideFirestore(() => configuredFirestore()),
         { provide: DISH_REPOSITORY, useClass: DishFirebaseRepository },
         { provide: USER_REPOSITORY, useClass: UserFirebaseRepository },
         { provide: MEAL_PLAN_REPOSITORY, useClass: MealPlanFirebaseRepository },
