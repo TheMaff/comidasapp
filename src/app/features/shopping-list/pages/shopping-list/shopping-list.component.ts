@@ -1,3 +1,4 @@
+import { addCalendarDays, calendarDayCount, localDay, isCalendarDay } from 'src/app/domain/value-objects/calendar-day';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -65,12 +66,10 @@ export class ShoppingListComponent {
 
     private async load(uid:string, date?:string, span?:string) {
         const active = !date || !span ? await this.generateList.activeRange(uid) : null;
-        const start = active?.startDate || date || new Date().toLocaleDateString('sv-SE');
-        const days = active ? Math.round((Date.parse(active.endDate)-Date.parse(start))/86400000)+1 : Number(span || 7);
-        const end = new Date(start);
-        if (!Number.isFinite(end.getTime()) || !Number.isInteger(days) || days <= 0 || days > 90) throw Error('Rango inválido.');
-        end.setUTCDate(end.getUTCDate()+days-1);
-        const list = await this.generateList.execute(uid,start,end.toISOString().slice(0,10));
+        const start = active?.startDate || date || localDay();
+        const days = active ? calendarDayCount(start,active.endDate) : Number(span || 7);
+        if (!isCalendarDay(start) || !Number.isInteger(days) || days <= 0 || days > 90) throw Error('Rango inválido.');
+        const list = await this.generateList.execute(uid,start,addCalendarDays(start,days-1));
         return { list, start, days };
     }
 
@@ -100,9 +99,7 @@ export class ShoppingListComponent {
         const currentData = this.viewData();
         if (!currentData) return;
 
-        const base = new Date(currentData.start);
-        base.setUTCDate(base.getUTCDate() + (offset * 7));
-        const newStart = base.toISOString().slice(0, 10);
+        const newStart = addCalendarDays(currentData.start,offset*7);
 
         this.router.navigate([], {
             queryParams: { start: newStart, days: currentData.days }

@@ -8,6 +8,7 @@
     "strict": true
   },
   "files": [
+    "src/app/domain/value-objects/calendar-day.ts",
     "src/app/domain/entities/pilot-week.ts",
     "src/app/domain/entities/pilot-catalog.ts",
     "src/app/domain/catalog/starter-recipes.ts",

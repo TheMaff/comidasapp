@@ -1,12 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { GetMealPlanByRange } from 'src/app/application/services/get-meal-plan-by-range.usecase';
-import { SaveMealPlan } from 'src/app/application/services/save-meal-plan.usecase';
-import { DISH_REPOSITORY } from 'src/app/core/tokens';
-import { MealPlan } from 'src/app/domain/entities/meal-plan';
-import { Dish } from 'src/app/domain/entities/dish';
-import { DishRepository } from 'src/app/domain/repositories/dish.repository';
+import { filter, firstValueFrom } from 'rxjs';
+import { ReadPlanner } from 'src/app/application/services/read-planner.usecase';
+import { AssignPlannedDish, MAX_PLAN_DAYS } from 'src/app/application/services/assign-planned-dish.usecase';
+import { operationError } from 'src/app/application/services/operation-error';
+import { addCalendarDays, isCalendarDay } from 'src/app/domain/value-objects/calendar-day';
+import type { MealPlan } from 'src/app/domain/entities/meal-plan';
+import type { Dish } from 'src/app/domain/entities/dish';
 import { AuthService } from 'src/app/services/auth.service';
 
 import { CommonModule } from '@angular/common';
@@ -46,86 +46,44 @@ export class PlannerDayDetailComponent implements OnInit {
   loading = true;
   saving = false;
 
+  error = '';
   private auth = inject(AuthService);
-  private dishesRepo = inject(DISH_REPOSITORY) as DishRepository;
+  private planner = inject(ReadPlanner);
+  private assign = inject(AssignPlannedDish);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private getPlan: GetMealPlanByRange,
-    private savePlan: SaveMealPlan
-  ) {
-    
-  }
   async ngOnInit() {
-
     try {
-      this.date = this.route.snapshot.paramMap.get('date')!;
-      const qp = this.route.snapshot.queryParamMap;
-      this.start = qp.get('start')!;
-      this.days = +(qp.get('days') || 7);
-      const uid = (await firstValueFrom(this.auth.user$))!.uid;
-
-      const end = this.addDaysISO(this.start, this.days - 1);
-      this.plan = await this.getPlan.execute(uid, this.start, end);
-
-      // 🚨 NUEVO: Manejo de Plan Inexistente
-      if (!this.plan) {
-        console.warn('No se encontró plan en BD. Redirigiendo para crear uno...');
-        // Opción A: Volver al calendario (donde se crea la propuesta)
-        this.router.navigate(['/planner/calendar'], { queryParams: { start: this.start, days: this.days } });
+      this.date = this.route.snapshot.paramMap.get('date') ?? '';
+      this.start = this.route.snapshot.queryParamMap.get('start') ?? '';
+      this.days = Number(this.route.snapshot.queryParamMap.get('days') ?? 7);
+      if (!isCalendarDay(this.date) || !isCalendarDay(this.start) || !Number.isInteger(this.days)
+          || this.days < 1 || this.days > MAX_PLAN_DAYS) throw new RangeError('Fecha no válida.');
+      const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean)));
+      const {plan,dishes} = await this.planner.forRange(user.uid,this.start,addCalendarDays(this.start,this.days-1));
+      if (!plan) {
+        await this.router.navigate(['/planner/calendar'],{replaceUrl:true});
         return;
       }
-
-      // cargar recetas del usuario para el selector
-      this.dishes = await this.dishesRepo.listByUser(uid);
-
-      // receta actual del día (si existe)
-      const asg = this.plan?.assignments.find(a => a.date === this.date);
-      this.selectedDishId = asg?.dishId ?? null;
-    } finally {
-      this.loading = false;
-    }
+      this.plan = plan;
+      this.dishes = dishes;
+      this.selectedDishId = plan.getDishIdForDate(this.date);
+    } catch (error) {
+      this.error = operationError(error,'cargar este día');
+    } finally { this.loading = false; }
   }
 
   async save() {
-    console.log('Intentando guardar...', { plan: this.plan, dishId: this.selectedDishId });
-
-    if (!this.plan) {
-      console.error('❌ Error: No hay plan cargado');
-      return;
-    }
-    if (!this.selectedDishId) {
-      console.error('❌ Error: No hay plato seleccionado');
-      return;
-    }
+    if (!this.plan || !this.selectedDishId || this.saving) return;
     this.saving = true;
+    this.error = '';
     try {
-      console.log('✅ Guardando...');
-      // 🚨 CORRECCIÓN DDD: Delegamos la lógica a la Entidad
-      // El método assignDish ya maneja:
-      // 1. Buscar si existe asignación para la fecha.
-      // 2. Actualizarla o crear una nueva.
-      // 3. Actualizar el 'updatedAt' automáticamente (touch).
-      this.plan.assignDish(this.date, this.selectedDishId);
-
-      await this.savePlan.execute(this.plan);
-      console.log('🚀 Navegando...');
-
-      this.router.navigate(['/planner/calendar'], {
-        queryParams: { start: this.start, days: this.days }
-      });
-    } catch (e) {
-      console.error('🔥 Excepción al guardar:', e);
-    } finally {
-      this.saving = false;
-    }
-  }
-
-  // addDaysISO = this.route.snapshot.paramMap.get('date')!;
-  private addDaysISO(iso: string, n: number) {
-    const base = new Date(iso + 'T00:00:00Z'); // Forzar UTC
-    base.setUTCDate(base.getUTCDate() + n);
-    return base.toISOString().slice(0, 10);
+      const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean)));
+      await this.assign.execute(user.uid,this.start,this.plan.endDate,this.date,this.selectedDishId);
+      await this.router.navigate(['/planner/calendar'],{queryParams:{start:this.start,days:this.days}});
+    } catch (error) {
+      this.error = operationError(error,'guardar el plato');
+    } finally { this.saving = false; }
   }
 }

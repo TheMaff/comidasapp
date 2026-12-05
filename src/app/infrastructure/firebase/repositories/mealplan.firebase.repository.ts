@@ -1,3 +1,4 @@
+import { localDay } from '../../../domain/value-objects/calendar-day';
 import { inject, Injectable } from '@angular/core';
 import {
   Firestore, doc, setDoc, collection, query, where, getDocs, limit, runTransaction
@@ -48,8 +49,7 @@ export class MealPlanFirebaseRepository implements MealPlanRepository {
   }
 
   // 🚨 NUEVA IMPLEMENTACIÓN
-  async findActivePlan(ownerId: string): Promise<MealPlan | null> {
-    const today = new Date().toISOString().slice(0, 10);
+  async findActivePlan(ownerId: string, today = localDay()): Promise<MealPlan | null> {
 
     // Buscamos planes que terminen hoy o en el futuro
     const q = query(

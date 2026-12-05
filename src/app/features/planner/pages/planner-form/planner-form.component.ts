@@ -1,3 +1,4 @@
+import { addCalendarDays, localDay } from 'src/app/domain/value-objects/calendar-day';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -71,14 +72,8 @@ export class PlannerFormComponent {
       const start = this.form.value.startDate as Date;
       const days = this.form.value.days as number;
 
-      // Convertir a ISO String (YYYY-MM-DD) asegurando UTC local
-      // Truco: Usar sv-SE locale da formato ISO YYYY-MM-DD directo
-      const startISO = start.toLocaleDateString('sv-SE');
-
-      // Calcular End Date
-      const endISOObj = new Date(start);
-      endISOObj.setDate(endISOObj.getDate() + (days - 1));
-      const endISO = endISOObj.toLocaleDateString('sv-SE');
+      const startISO = localDay(start);
+      const endISO = addCalendarDays(startISO,days-1);
 
       const uid = (await firstValueFrom(this.auth.user$))?.uid;
 

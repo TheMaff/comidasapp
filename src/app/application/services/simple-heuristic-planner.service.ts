@@ -1,3 +1,4 @@
+import { addCalendarDays } from '../../domain/value-objects/calendar-day';
 import { inject, Injectable } from '@angular/core';
 import { PlannerService } from '../../core/tokens';
 import { MealPlan, MealAssignment, PlanPortions } from '../../domain/entities/meal-plan';
@@ -14,13 +15,6 @@ export class NoCompatibleDishesError extends Error {
     super('No hay platos compatibles registrados para generar el plan.');
   }
 }
-
-const toISO = (d: Date) => d.toISOString().slice(0, 10);
-const addDays = (iso: string, n: number) => {
-  const base = new Date(iso + 'T00:00:00Z');
-  base.setUTCDate(base.getUTCDate() + n);
-  return toISO(base);
-};
 
 // Estructura interna para el scoring
 interface ScoredDish {
@@ -94,7 +88,7 @@ export class SimpleHeuristicPlannerService implements PlannerService {
     let d = startDate;
     while (d <= endDate) {
       dates.push(d);
-      d = addDays(d, 1);
+      d = addCalendarDays(d, 1);
     }
 
     const catalog = adaptPilotCatalog(scored.map(candidate => candidate.dish), 'per-serving');
