@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 // Dominio
+import { NoCompatibleDishesError } from '../../../../application/services/simple-heuristic-planner.service';
 import { ProposeMealPlan } from '../../../../application/services/propose-meal-plan.usecase';
 import { AuthService } from '../../../../services/auth.service';
 
@@ -42,6 +43,7 @@ export class PlannerFormComponent {
 
   // Signal para loading state
   processing = signal(false);
+  errorMessage = signal('');
 
   // Fecha mínima: Hoy (para no planificar el pasado por error)
   minDate = new Date();
@@ -54,6 +56,7 @@ export class PlannerFormComponent {
   async next() {
     if (this.form.invalid) return;
 
+    this.errorMessage.set('');
     this.processing.set(true);
     try {
       const start = this.form.value.startDate as Date;
@@ -80,6 +83,9 @@ export class PlannerFormComponent {
         });
       }
     } catch (error) {
+      this.errorMessage.set(error instanceof NoCompatibleDishesError
+        ? error.message
+        : 'No pudimos generar el plan. Intenta nuevamente.');
       console.error('Error generando plan:', error);
     } finally {
       this.processing.set(false);

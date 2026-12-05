@@ -64,6 +64,10 @@ export const PLANNER_ROUTES: Routes = [
         pathMatch: 'full'
     },
     {
+        path: 'pilot',
+        loadComponent: () => import('./pilot/pilot-week.component').then(m => m.PilotWeekComponent),
+    },
+    {
         path: 'calendar',
         component: PlannerCalendarComponent
     },

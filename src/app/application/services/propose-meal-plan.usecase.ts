@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { PLANNER_SERVICE } from '../../core/tokens';
 import { SaveMealPlan } from './save-meal-plan.usecase';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ProposeMealPlan {
     private planner = inject(PLANNER_SERVICE);
     private save = inject(SaveMealPlan);

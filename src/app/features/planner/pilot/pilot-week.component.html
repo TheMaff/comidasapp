@@ -1,0 +1,83 @@
+<section class="mx-auto max-w-4xl space-y-6">
+    <header>
+        <a routerLink="/planner" class="text-sm text-accent-default">Volver al planificador</a>
+        <h1 class="mt-2 text-3xl font-semibold">Semana piloto</h1>
+        <p>Alterna los almuerzos y suma lo que necesitas preparar y comprar. Este ejemplo no cambia tu recetario ni tu calendario guardado.</p>
+        <p class="text-sm text-fg-muted">Las cantidades son referencias de receta, no indicaciones nutricionales. Esta vista no verifica alérgenos.</p>
+    </header>
+
+    <section class="space-y-3 rounded-lg border p-4">
+        <h2 class="text-xl font-semibold">Configura el piloto</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <label>Porciones con acompañamientos opcionales
+                <input class="block w-full rounded border p-2" type="number" min="0" max="20"
+                    [ngModel]="regular()" (ngModelChange)="setPortions('regular', $event)">
+            </label>
+            <label>Porciones sin acompañamientos opcionales
+                <input class="block w-full rounded border p-2" type="number" min="0" max="20"
+                    [ngModel]="withoutSides()" (ngModelChange)="setPortions('withoutSides', $event)">
+            </label>
+            <label>Porciones con variante simple
+                <input class="block w-full rounded border p-2" type="number" min="0" max="20"
+                    [ngModel]="simple()" (ngModelChange)="setPortions('simple', $event)">
+            </label>
+            <label>Almuerzos a planificar
+                <select class="block w-full rounded border p-2" [ngModel]="limit()" (ngModelChange)="limit.set($event)">
+                    @for (day of days; track day; let index = $index) {
+                        <option [ngValue]="index + 1">{{ index + 1 }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <fieldset>
+            <legend class="font-medium">Platos de ejemplo disponibles</legend>
+            @for (dish of dishes; track dish.id) {
+                <label class="block">
+                    <input type="checkbox" [ngModel]="included().has(dish.id)" (ngModelChange)="setEnabled(dish.id, $event)">
+                    {{ dish.name }}
+                </label>
+            }
+        </fieldset>
+    </section>
+
+    @if (regular() + simple() + withoutSides() === 0) {
+        <p role="status">Agrega al menos una porción para calcular los almuerzos.</p>
+    } @else {
+        <section class="space-y-3" aria-label="Calendario de almuerzos">
+            <h2 class="text-xl font-semibold">Almuerzos de la semana</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+                @for (day of days; track day; let index = $index) {
+                    <article class="rounded-lg border p-3">
+                        <h3 class="font-semibold">{{ day }}</h3>
+                        @if (plan().lunches[index]; as dish) {
+                            @if (dish.common.length) { <p>Base: {{ describe(dish.common) }}</p> }
+                            @if (regular() + withoutSides() > 0 && dish.regular.length) { <p>Habitual: {{ describe(dish.regular) }}</p> }
+                            @if (regular() && dish.sides?.length) { <p>Acompañamiento opcional: {{ describe(dish.sides ?? []) }}</p> }
+                            @if (simple() && dish.simple.length) { <p>Variante simple: {{ describe(dish.simple) }}</p> }
+                        } @else {
+                            <p>Día libre, no se agrega a la compra.</p>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <section class="rounded-lg border p-4">
+                <h2 class="text-xl font-semibold">Preparaciones de la semana</h2>
+                <ul class="list-disc pl-5">
+                    @for (batch of plan().batches; track batch.id) {
+                        <li>{{ batch.name }}: {{ batch.portions }} porciones</li>
+                    } @empty { <li>No hay preparaciones seleccionadas.</li> }
+                </ul>
+            </section>
+            <section class="rounded-lg border p-4">
+                <h2 class="text-xl font-semibold">Lista de compras estimada</h2>
+                <ul class="list-disc pl-5">
+                    @for (item of plan().ingredients; track item.name + '|' + item.unit) {
+                        <li>{{ amount(item.amount) }} {{ item.unit }} de {{ item.name }}</li>
+                    } @empty { <li>No hay ingredientes por comprar.</li> }
+                </ul>
+            </section>
+        </div>
+    }
+</section>

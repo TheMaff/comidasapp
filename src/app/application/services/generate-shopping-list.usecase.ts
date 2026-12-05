@@ -6,7 +6,7 @@ import { DishRepository } from '../../domain/repositories/dish.repository';
 import { ShoppingList } from '../../domain/entities/shopping-list';
 import { MEAL_PLAN_REPOSITORY, DISH_REPOSITORY } from '../../core/tokens';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class GenerateShoppingList {
     private planRepo = inject<MealPlanRepository>(MEAL_PLAN_REPOSITORY);
     private dishRepo = inject<DishRepository>(DISH_REPOSITORY);

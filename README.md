@@ -187,3 +187,16 @@ Utilizamos **Gitflow simplificado** o **Feature Branch Workflow**:
 ---
 
 Hecho con ❤️, **Angular 17** y mucho **Café**.
+
+## Semana piloto
+
+Desde el menú de la app, abre **Semana piloto** (`/planner/pilot`). Selecciona
+los platos de ejemplo y la cantidad de porciones por grupo. El piloto distribuye
+almuerzos sin repetir un plato, favorece variedad de acompañamientos y proteínas,
+y suma tanto las preparaciones que se reutilizan como los ingredientes de compra.
+Si hay menos platos que días, el resto queda libre. Los datos de ejemplo no se
+guardan ni modifican el recetario, perfil o calendario de Firebase. Las cantidades
+son referencias editables vía porciones, no recomendaciones nutricionales ni
+una validación de alergias.
+
+Pruebas del cálculo: `npm run test:pilot`.

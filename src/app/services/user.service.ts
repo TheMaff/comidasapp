@@ -1,14 +1,15 @@
 // user.service.ts
 import { Injectable, inject } from '@angular/core';
-import { Firestore, doc, setDoc, getDoc, serverTimestamp } from '@angular/fire/firestore';
-import { User } from 'firebase/auth';
+import { FirebaseApp } from '@angular/fire/app';
+import type { User } from 'firebase/auth';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-    private fs = inject(Firestore);
+    private app = inject(FirebaseApp);
 
     async ensureProfile(u: User) {
-        const ref = doc(this.fs, `users/${u.uid}`);
+        const { getFirestore, doc, setDoc, getDoc, serverTimestamp } = await import('firebase/firestore');
+        const ref = doc(getFirestore(this.app), `users/${u.uid}`);
         const snap = await getDoc(ref);
         if (!snap.exists()) {
             await setDoc(ref, {

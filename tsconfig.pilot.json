@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "outDir": ".pilot-test",
+    "rootDir": "src/app",
+    "types": [],
+    "strict": true
+  },
+  "files": [
+    "src/app/domain/entities/pilot-week.ts",
+    "src/app/features/planner/pilot/pilot-recipes.ts"
+  ]
+}

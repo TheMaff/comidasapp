@@ -3,7 +3,7 @@ import { USER_REPOSITORY } from '../../core/tokens';
 import { UserRepository } from '../../domain/repositories/user.repository';
 import { UserProfile } from '../../domain/entities/user-profile';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SaveUserProfile {
     private repo = inject<UserRepository>(USER_REPOSITORY);
     async execute(profile: UserProfile) {

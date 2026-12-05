@@ -3,7 +3,7 @@ import { DISH_REPOSITORY } from '../../core/tokens';
 import { DishRepository } from '../../domain/repositories/dish.repository';
 import { CreateDishDTO } from '../../domain/dtos/create-dish.dto';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class CreateDish {
     private repo = inject<DishRepository>(DISH_REPOSITORY);
     

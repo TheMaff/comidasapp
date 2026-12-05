@@ -47,7 +47,8 @@ export class AppShellComponent implements AfterViewInit, OnDestroy {
   menu = [
     { icon: 'dashboard_2', label: 'Dashboard', link: '/dashboard' },
     { icon: 'dinner_dining', label: 'Platos', link: '/dishes' },
-    { icon: 'event', label: 'Planificador', link: '/planner' },
+    { icon: 'event', label: 'Planificador', link: '/planner/calendar' },
+    { icon: 'calendar_month', label: 'Semana piloto', link: '/planner/pilot' },
     { icon: 'shopping_cart', label: 'Lista de compras', link: '/shopping-list' },
     { icon: 'person', label: 'Perfil', link: '/profile' },
   ];

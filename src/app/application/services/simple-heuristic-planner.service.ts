@@ -7,6 +7,12 @@ import { DishRepository } from '../../domain/repositories/dish.repository';
 import { UserRepository } from '../../domain/repositories/user.repository';
 
 // Utiles
+export class NoCompatibleDishesError extends Error {
+  constructor() {
+    super('No hay platos compatibles registrados para generar el plan.');
+  }
+}
+
 const toISO = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (iso: string, n: number) => {
   const base = new Date(iso + 'T00:00:00Z');
@@ -21,7 +27,7 @@ interface ScoredDish {
   cost: number;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SimpleHeuristicPlannerService implements PlannerService {
   private userRepo = inject<UserRepository>(USER_REPOSITORY);
   private dishesRepo = inject<DishRepository>(DISH_REPOSITORY);
@@ -57,8 +63,9 @@ export class SimpleHeuristicPlannerService implements PlannerService {
       return !hasAllergy && !hasIntolerance;
     });
 
-    // Fallback: Si el filtro es muy estricto y no queda nada, usamos todo para no romper la app
-    const pool = compatible.length > 0 ? compatible : dishes;
+    // Nunca reincorporar los platos descartados cuando no hay opciones.
+    if (compatible.length === 0) throw new NoCompatibleDishesError();
+    const pool = compatible;
 
     // 3) Scoring simple por preferencias
     const prefs = new Set(
