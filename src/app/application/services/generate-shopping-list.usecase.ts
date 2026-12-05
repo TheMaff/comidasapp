@@ -3,7 +3,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MealPlanRepository } from '../../domain/repositories/meal-plan.repository';
 import { DishRepository } from '../../domain/repositories/dish.repository';
-import { preparationsForPlan } from '../../domain/catalog/plan-preparations';
+import { plannedRecipeIds, preparationsForPlan } from '../../domain/catalog/plan-preparations';
 import { ShoppingList } from '../../domain/entities/shopping-list';
 import { MEAL_PLAN_REPOSITORY, DISH_REPOSITORY } from '../../core/tokens';
 
@@ -24,7 +24,7 @@ export class GenerateShoppingList {
 
         // 2. Identificar qué platos únicos necesitamos
         // (Evitamos llamar a la BD 5 veces si comemos lo mismo 5 veces)
-        const uniqueDishIds = Array.from(new Set(plan.assignments.map(a => a.dishId)));
+        const uniqueDishIds = plannedRecipeIds(plan);
 
         // 3. Traer los detalles de esos platos (para tener los ingredientes)
         // Nota: Esto podría optimizarse con un método 'getManyByIds' en el repositorio a futuro

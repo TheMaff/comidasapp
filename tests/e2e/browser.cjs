@@ -34,7 +34,7 @@ async function register(email) {
 
 async function flow(browser, base) {
     const email = 'flujo@example.test';
-    await register(email);
+    const account = await register(email);
     const context = await browser.newContext({timezoneId:'America/Santiago'});
     // The test must never contact a real Firebase project.
     await context.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1'
@@ -98,6 +98,48 @@ async function flow(browser, base) {
     await page.waitForURL('**/planner/settings');
     await page.goto(base+'/dishes');
     await recipe.waitFor();
+
+    // Seed the signed-in test household, then try the flow through the same
+    // calendar and shopping pages the user opens.
+    const fields = {members:{arrayValue:{values:['Ana','Ben','Cris','Dani'].map((name,index) => ({
+        mapValue:{fields:{id:{stringValue:'member-'+index},name:{stringValue:name},birthDate:{stringValue:'2000-01-01'}}},
+    }))}}};
+    assert.equal((await fetch(FIRESTORE+'/users/'+account.localId,{method:'PATCH',
+        headers:{authorization:'Bearer '+account.idToken,'content-type':'application/json'},
+        body:JSON.stringify({fields}),
+    })).status,200);
+    await page.goto(base+'/dishes/catalogo');
+    await page.getByRole('searchbox').fill('fideos: boloñesa');
+    await page.getByRole('button',{name:'Agregar a Mis recetas'}).click();
+    await page.getByText('Receta agregada a Mis recetas.').waitFor();
+    await page.goto(base+'/planner/settings');
+    await page.getByRole('button',{name:'Generar Plan',exact:true}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    const openPasta = async () => {
+        await page.getByText('Fideos: boloñesa o nuggets',{exact:true}).click();
+        await page.waitForURL('**/planner/day/**');
+        await page.getByLabel('Elegir quién almuerza y qué come').waitFor();
+    };
+    await openPasta();
+    await page.getByLabel('Elegir quién almuerza y qué come').check();
+    await page.getByLabel('Variante de Dani',{exact:true}).selectOption('simple');
+    await page.getByRole('button',{name:'Confirmar Selección'}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await page.getByText('300 g',{exact:true}).waitFor();
+    await page.getByText('285 g',{exact:true}).waitFor();
+    await page.getByText('110 g',{exact:true}).waitFor();
+
+    await page.goBack();
+    await openPasta();
+    assert.equal(await page.getByLabel('Variante de Dani',{exact:true}).inputValue(),'simple');
+    await page.getByLabel('Variante de Cris',{exact:true}).selectOption('absent');
+    await page.getByRole('button',{name:'Confirmar Selección'}).click();
+    await page.waitForURL('**/planner/calendar?**');
+    await page.getByRole('link',{name:'Ver ingredientes para comprar'}).click();
+    await page.getByText('225 g',{exact:true}).waitFor();
+    await page.getByText('190 g',{exact:true}).waitFor();
+    await page.getByText('110 g',{exact:true}).waitFor();
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

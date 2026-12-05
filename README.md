@@ -226,3 +226,17 @@ puede leer, editar o borrar sus platos y planes; no se puede cambiar su dueño.
 
   El emulador de Firestore requiere Java 21. La prueba usa el proyecto local
   `demo-comidasapp` en los puertos 9099 y 8088 y no lee ni escribe datos reales.
+
+### Variantes por persona
+
+Agrega a los integrantes en **Perfil familiar**. En **Calendario**, abre un día
+y activa **Elegir quién almuerza y qué come**. Puedes servir el plato tal cual,
+usar las variantes que trae esa receta (por ejemplo, boloñesa o nuggets), sumar
+un acompañamiento de **Mis recetas** o marcar **No almuerza**. Cuando la receta
+trae una base separada, **Solo la base** permite cambiar la salsa o guarnición
+sin volver a contar esa base. Cada integrante presente suma una porción para
+ese día; sin personalización, siguen vigentes las porciones del plan.
+
+La lista de compras y el resumen del calendario usan las selecciones guardadas.
+Las restricciones se comprueban contra etiquetas e ingredientes registrados;
+la aplicación no certifica alérgenos ni sustituye leer los envases.

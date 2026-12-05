@@ -1,3 +1,4 @@
+import { matchesRestriction } from '../../domain/catalog/meal-variants';
 import { addCalendarDays } from '../../domain/value-objects/calendar-day';
 import { inject, Injectable } from '@angular/core';
 import { PlannerService } from '../../core/tokens';
@@ -37,28 +38,9 @@ export class SimpleHeuristicPlannerService implements PlannerService {
 
     const members = profile?.members ?? [];
 
-    // 2) Filtrado por restricciones (MVP muy simple)
-    const allAllergies = new Set(
-      members.flatMap(m => (m.allergies ?? []).map(s => s.toLowerCase()))
-    );
-    const allIntolerances = new Set(
-      members.flatMap(m => (m.intolerances ?? []).map(s => s.toLowerCase()))
-    );
-
-    // Filtramos usando la Entidad Dish (Adiós 'any')
-    const compatible = dishes.filter((dish: Dish) => {
-      // Usamos los tags de la entidad. 
-      // Nota: Si quieres validar ingredientes específicos, podrías iterar dish.ingredients aquí.
-      const tags = [...dish.tags.map(t => t.trim().toLowerCase()),
-        ...dish.ingredients.map(i => typeof i?.name === 'string' ? i.name.trim().toLowerCase() : '')];
-
-      // Verificamos si algún tag coincide con una alergia/intolerancia
-      // (Asumiendo que etiquetas como "Gluten" o "Nueces" estarían en los tags)
-      const hasAllergy = tags.some(t => allAllergies.has(t));
-      const hasIntolerance = tags.some(t => allIntolerances.has(t));
-
-      return !hasAllergy && !hasIntolerance;
-    });
+    // El cálculo automático debe revisar también la variante simple si se pidió.
+    const compatible = dishes.filter(dish => !matchesRestriction(dish, members)
+      && (!(portions?.simple) || !matchesRestriction(dish, members, 'simple')));
 
     // Nunca reincorporar los platos descartados cuando no hay opciones.
     if (compatible.length === 0) throw new NoCompatibleDishesError();

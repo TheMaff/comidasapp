@@ -65,6 +65,11 @@ export function summarizePreparations(
         count(dish.simple.filter(id => !dish.common.includes(id)), simplePortions);
         count((dish.sides ?? []).filter(id => !dish.common.includes(id) && !dish.regular.includes(id)), regularPortions);
     }
+    return ingredientsForPortions(preparations, totals);
+}
+
+export function ingredientsForPortions(preparations: readonly Preparation[], totals: ReadonlyMap<string, number>) {
+    const byId = new Map(preparations.map(preparation => [preparation.id, preparation]));
     const batches = preparations.flatMap(preparation => {
         const portions = totals.get(preparation.id);
         return portions ? [{ id: preparation.id, name: preparation.name, portions }] : [];

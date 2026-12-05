@@ -1,10 +1,18 @@
 // src/app/domain/entities/meal-plan.ts
 
-// Value Object (sigue siendo una interfaz porque es parte de la data interna)
+export type ServingMode = 'regular' | 'withoutSides' | 'simple' | 'base' | 'absent';
+
+export interface MemberServing {
+    memberId: string;
+    mode: ServingMode;
+    sideDishId?: string;
+}
+
+
 export interface MealAssignment {
     date: string;    // ISO yyyy-mm-dd
     dishId: string;  // ID del plato
-    // forMembers?: string[]; // (Reservado para futuro)
+    memberServings?: MemberServing[];
 }
 
 // DTO interno para las propiedades crudas (lo que guardamos en BD)
@@ -41,7 +49,7 @@ export class MealPlan {
     get portions(): PlanPortions { return this.props.portions ?? { regular: 1, withoutSides: 0, simple: 0 }; }
 
     // Devolvemos una copia para evitar mutaciones externas accidentales
-    get assignments(): MealAssignment[] { return [...this.props.assignments]; }
+    get assignments(): MealAssignment[] { return this.props.assignments.map(a => ({ ...a, ...(a.memberServings ? { memberServings: a.memberServings.map(s => ({ ...s })) } : {}) })); }
 
     // --- LÓGICA DE DOMINIO (El Cerebro) ---
 
@@ -58,18 +66,13 @@ export class MealPlan {
      * Asigna (o reasigna) un plato a una fecha.
      * Maneja la lógica de buscar si ya existe y actualizarlo, o crear uno nuevo.
      */
-    assignDish(dateISO: string, dishId: string): void {
+    assignDish(dateISO: string, dishId: string, memberServings?: readonly MemberServing[]): void {
         const index = this.props.assignments.findIndex(a => a.date === dateISO);
 
-        if (index >= 0) {
-            // Ya existe asignación para este día -> Actualizamos
-            // (Usamos inmutabilidad local para ser limpios)
-            const updatedAssignment = { ...this.props.assignments[index], dishId };
-            this.props.assignments[index] = updatedAssignment;
-        } else {
-            // No existe -> Agregamos
-            this.props.assignments.push({ date: dateISO, dishId });
-        }
+        const assignment = { date: dateISO, dishId,
+            ...(memberServings ? { memberServings: memberServings.map(s => ({ ...s })) } : {}) };
+        if (index >= 0) this.props.assignments[index] = assignment;
+        else this.props.assignments.push(assignment);
 
         this.touch(); // Actualizamos fecha de modificación
     }

@@ -1,10 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { DISH_REPOSITORY, MEAL_PLAN_REPOSITORY } from '../../core/tokens';
+import { DISH_REPOSITORY, MEAL_PLAN_REPOSITORY, USER_REPOSITORY } from '../../core/tokens';
 
 @Injectable()
 export class ReadPlanner {
     private readonly plans = inject(MEAL_PLAN_REPOSITORY);
     private readonly dishes = inject(DISH_REPOSITORY);
+
+    private readonly users = inject(USER_REPOSITORY);
+
+    household(ownerId: string) { return this.users.get(ownerId); }
 
     active(ownerId: string) { return this.plans.findActivePlan(ownerId); }
 

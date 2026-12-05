@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:pilot": "tsc -p tsconfig.pilot.json && node --test tests/pilot-week.test.cjs tests/pilot-catalog.test.cjs tests/calendar-day.test.cjs"
+    "test:pilot": "tsc -p tsconfig.pilot.json && node --test tests/pilot-week.test.cjs tests/pilot-catalog.test.cjs tests/calendar-day.test.cjs tests/meal-variants.test.cjs"
   },
   "private": true,
   "dependencies": {

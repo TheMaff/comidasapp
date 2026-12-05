@@ -6,10 +6,11 @@ import { combineLatest, firstValueFrom, from, of } from 'rxjs';
 import { switchMap, tap, filter, catchError } from 'rxjs/operators';
 
 import { ReadPlanner } from 'src/app/application/services/read-planner.usecase';
-import { AssignPlannedDish, MAX_PLAN_DAYS } from 'src/app/application/services/assign-planned-dish.usecase';
+import { AssignPlannedDish, MAX_PLAN_DAYS, ServingSelectionError } from 'src/app/application/services/assign-planned-dish.usecase';
 import { addCalendarDays, calendarDayCount, calendarMonthEnd, calendarMonths, isCalendarDay, localDay } from 'src/app/domain/value-objects/calendar-day';
 
 import { AuthService } from 'src/app/services/auth.service';
+import { NO_LUNCH } from 'src/app/domain/catalog/meal-variants';
 import { preparationsForPlan } from 'src/app/domain/catalog/plan-preparations';
 import { ConfirmActionComponent } from 'src/app/shared/confirm-action/confirm-action.component';
 import { DeleteMealPlan } from 'src/app/application/services/delete-meal-plan.usecase';
@@ -145,7 +146,9 @@ export class PlannerCalendarComponent {
   // Método helper para obtener nombre (ahora recibe los datos ya procesados)
   getDishName(dateISO: string, plan: MealPlan | null, map: Map<string, Dish>): string {
     if (!plan) return '—';
-    const dishId = plan.getDishIdForDate(dateISO); // ¡Usamos el método de la Entidad Rica!
+    const assignment = plan.assignments.find(day => day.date === dateISO);
+    if (assignment?.memberServings?.every(serving => serving.mode === 'absent')) return NO_LUNCH;
+    const dishId = assignment?.dishId;
     if (!dishId) return '—';
     return map.get(dishId)?.name ?? 'Plato no encontrado';
   }
@@ -186,7 +189,7 @@ export class PlannerCalendarComponent {
         queryParams:{start:saved.startDate,days:calendarDayCount(saved.startDate,saved.endDate)},
       });
     } catch (error) {
-      this.errorMessage.set(operationError(error,'guardar el plato'));
+      this.errorMessage.set(error instanceof ServingSelectionError ? error.message : operationError(error,'guardar el plato'));
     } finally {
       this.loading.set(false);
     }
