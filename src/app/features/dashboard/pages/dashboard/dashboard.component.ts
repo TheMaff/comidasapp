@@ -5,7 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { catchError, from, of, startWith, switchMap } from 'rxjs';
-import { DISH_REPOSITORY, MEAL_PLAN_REPOSITORY } from '../../../../core/tokens';
+import { ReadPlanner } from '../../../../application/services/read-planner.usecase';
+import { calendarDayCount, localDay } from '../../../../domain/value-objects/calendar-day';
 import { AuthService } from '../../../../services/auth.service';
 
 interface DashboardState {
@@ -25,8 +26,7 @@ const blank = { lunches:[], recent:[], totalDays:0 };
 })
 export class DashboardComponent {
   private auth = inject(AuthService);
-  private plans = inject(MEAL_PLAN_REPOSITORY);
-  private dishes = inject(DISH_REPOSITORY);
+  private planner = inject(ReadPlanner);
 
   readonly view = toSignal(this.auth.user$.pipe(switchMap(user => user
     ? from(this.load(user.uid)).pipe(
@@ -44,12 +44,12 @@ export class DashboardComponent {
   readonly stats = computed(() => ({ plannedDays: this.view().lunches.length, totalDays: this.view().totalDays }));
   readonly recentDishes = computed(() => this.view().recent);
   readonly upcoming = computed(() => {
-    const today = new Date().toLocaleDateString('sv-SE');
+    const today = localDay();
     return this.view().lunches.filter(lunch => lunch.date >= today).slice(0, 3);
   });
 
   private async load(uid: string): Promise<DashboardState> {
-    const [plan, recipes] = await Promise.all([this.plans.findActivePlan(uid), this.dishes.listByUser(uid)]);
+    const {plan,dishes:recipes} = await this.planner.overview(uid);
     const recent = [...recipes].sort((a, b) => (b.toPrimitives().createdAt?.getTime() || 0)
       - (a.toPrimitives().createdAt?.getTime() || 0)).slice(0, 5);
     if (!plan) return {status:'ready', ...blank, recent};
@@ -57,7 +57,7 @@ export class DashboardComponent {
     const lunches = plan.assignments.sort((a,b) => a.date.localeCompare(b.date)).map(a => ({
       date: a.date, name: names.get(a.dishId) ?? 'Receta no disponible',
     }));
-    const totalDays = Math.round((Date.parse(plan.endDate) - Date.parse(plan.startDate)) / 86400000) + 1;
+    const totalDays = calendarDayCount(plan.startDate,plan.endDate);
     return {status:'ready', lunches, recent, totalDays};
   }
 }

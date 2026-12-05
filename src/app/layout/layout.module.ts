@@ -21,6 +21,7 @@ import { CreateDish } from '../application/services/create-dishes.usecase';
 import { GenerateShoppingList } from '../application/services/generate-shopping-list.usecase';
 import { GetMealPlanByRange } from '../application/services/get-meal-plan-by-range.usecase';
 import { ReadPlanner } from '../application/services/read-planner.usecase';
+import { EditRecipe } from '../application/services/edit-recipe.usecase';
 import { AssignPlannedDish } from '../application/services/assign-planned-dish.usecase';
 import { ManageCatalog } from '../application/services/manage-catalog.usecase';
 import { DeleteMealPlan } from '../application/services/delete-meal-plan.usecase';
@@ -42,7 +43,7 @@ const routes: Routes = [{
         { provide: MEAL_PLAN_REPOSITORY, useClass: MealPlanFirebaseRepository },
         { provide: PLANNER_SERVICE, useClass: SimpleHeuristicPlannerService },
         CreateDish, GenerateShoppingList, GetMealPlanByRange, GetUserProfile,
-        ReadPlanner, AssignPlannedDish, ManageCatalog, DeleteMealPlan, ListUserDishes, ProposeMealPlan, SaveMealPlan, SaveUserProfile,
+        ReadPlanner, EditRecipe, AssignPlannedDish, ManageCatalog, DeleteMealPlan, ListUserDishes, ProposeMealPlan, SaveMealPlan, SaveUserProfile,
     ],
     children: [
         { path: 'dashboard', loadChildren: () => import('../features/dashboard/dashboard.routes') },

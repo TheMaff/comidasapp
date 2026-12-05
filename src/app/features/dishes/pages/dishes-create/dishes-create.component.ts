@@ -16,8 +16,8 @@ import { ConfirmActionComponent } from '../../../../shared/confirm-action/confir
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Dominio
-import { DISH_REPOSITORY } from '../../../../core/tokens';
-import { Dish } from '../../../../domain/entities/dish';
+import { EditRecipe } from '../../../../application/services/edit-recipe.usecase';
+import type { Dish } from '../../../../domain/entities/dish';
 import type { Ingredient } from '../../../../domain/value-objects/ingredient';
 import { CreateDish } from '../../../../application/services/create-dishes.usecase';
 import { AuthService } from '../../../../services/auth.service';
@@ -40,7 +40,7 @@ import { AuthService } from '../../../../services/auth.service';
 export class DishCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
   private createDish = inject(CreateDish);
-  private repo = inject(DISH_REPOSITORY);
+  private edit = inject(EditRecipe);
   private route = inject(ActivatedRoute);
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -72,7 +72,7 @@ export class DishCreateComponent implements OnInit {
     if (!this.dishId) return;
     try {
       const user = await firstValueFrom(this.auth.user$.pipe(filter(Boolean)));
-      const dish = await this.repo.getById(this.dishId);
+      const dish = await this.edit.get(user.uid,this.dishId);
       if (!dish || dish.ownerId !== user.uid) {
         this.error.set('No se encontró esta receta en tu cuenta.');
         return;
@@ -149,7 +149,7 @@ export class DishCreateComponent implements OnInit {
       };
       if (this.editing) {
         if (this.editing.ownerId !== user.uid) throw new Error('La receta pertenece a otra cuenta.');
-        await this.repo.update(Dish.fromPrimitives({ ...this.editing.toPrimitives(), ...data }));
+        await this.edit.save(user.uid,this.editing.id,data);
       } else {
         await this.createDish.execute(data);
       }
