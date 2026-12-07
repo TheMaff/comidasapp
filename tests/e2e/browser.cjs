@@ -396,6 +396,26 @@ async function flow(browser, base) {
         await page.locator('mat-snack-bar-container').waitFor({state:'hidden'});
         await page.screenshot({path:process.env.COMIDAS_PROBADAS_PREVIEW});
     }
+    // An old menu entry can be saved verbatim, without invented groceries.
+    await page.goto(base+'/dishes/catalogo');
+    await page.getByRole('searchbox').fill('cazuela de pollo');
+    const historical = page.getByRole('article').filter({hasText:'Cazuela de pollo'});
+    await historical.getByText('Por completar',{exact:true}).waitFor();
+    await historical.getByRole('button',{name:'Agregar a Mis recetas'}).click();
+    await page.getByText('Receta agregada a Mis recetas.').waitFor();
+    await page.goto(base+'/dishes/catalogo');
+    await page.getByRole('searchbox').fill('cazuela de pollo');
+    await historical.getByRole('button',{name:'Agregar a Mis recetas'}).click();
+    await page.getByText('Esta receta ya está en Mis recetas.').waitFor();
+    await page.goto(base+'/dishes');
+    const savedHistorical = page.getByRole('list',{name:'Recetas',exact:true})
+        .getByRole('listitem').filter({hasText:'Cazuela de pollo'});
+    await savedHistorical.getByText('Faltan ingredientes',{exact:true}).waitFor();
+    assert.equal(await savedHistorical.count(),1);
+    await savedHistorical.getByRole('link',{name:'Editar'}).click();
+    await page.getByText(/Esta receta todavía no tiene ingredientes/).waitFor();
+    assert.equal(await page.locator('[formarrayname="ingredients"] input[formcontrolname="name"]').count(),0);
+
     assert.deepEqual(runtimeErrors,[]);
     await context.close();
 }

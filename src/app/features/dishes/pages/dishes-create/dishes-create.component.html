@@ -29,6 +29,9 @@
     @if (removeError()) { <p role="alert" class="text-red-700">{{ removeError() }}</p> }
     @if (error()) { <p role="alert">{{ error() }}</p> }
     <form *ngIf="!loading() && !error()" [formGroup]="form" class="space-y-6">
+        @if (dishId && !ingredients.length) {
+            <p class="meal-panel p-3 text-sm text-fg-muted">Esta receta todavía no tiene ingredientes. Indica cuántas porciones rinde y agrega las cantidades para incluirla en Compras.</p>
+        }
 
         <div class="meal-panel overflow-hidden">
             <div class="p-4 border-b border-border-default bg-canvas-subtle">

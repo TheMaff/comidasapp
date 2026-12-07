@@ -1,4 +1,5 @@
 import { starterCatalog } from './starter-recipes';
+import { historicalRecipes } from './historical-recipes';
 import type { Ingredient } from '../value-objects/ingredient';
 
 const g = (name:string, amount:number): Ingredient => ({name,amount,unit:'g'});
@@ -19,7 +20,11 @@ const more:GeneralRecipe[] = [
 
 export function publicCatalog() {
     const bases = starterCatalog('').map(({id,ownerId, ...recipe}) => ({ ...recipe, id:id.replace('__receta_base_', '') }));
-    return [...bases, ...more.map(recipe => ({...recipe, servings:1}))];
+    const complete = [...bases, ...more.map(recipe => ({...recipe, servings:1}))];
+    const references: (GeneralRecipe & { servings: number })[] = historicalRecipes.map(([id, name]) => ({
+        id: 'historica-' + id, name, servings: 1, ingredients: [], steps: [], tags: [],
+    }));
+    return [...complete, ...references];
 }
 export function catalogRecipeForOwner(ownerId:string, key:string) {
     const recipe = publicCatalog().find(item => item.id === key);

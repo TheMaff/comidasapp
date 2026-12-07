@@ -2,17 +2,19 @@
   <header>
     <a routerLink="/dishes" class="text-accent-default">← Mis recetas</a>
     <h1 class="meal-title mt-2 text-3xl font-semibold">Catálogo de recetas</h1>
-    <p class="text-fg-muted">Busca una receta, revisa sus ingredientes y agrega solo las que quieras usar en tu calendario.</p>
+    <p class="text-fg-muted">Busca por plato o ingrediente. Agrega a Mis recetas solo los platos que quieras guardar.</p>
   </header>
   <label class="block">Buscar por plato o ingrediente
     <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" class="meal-input mt-1" placeholder="Por ejemplo, garbanzos">
   </label>
   @if (feedback()) { <p role="status">{{ feedback() }}</p> }
   @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
+  <p class="text-sm text-fg-muted" aria-live="polite">{{ visible().length }} {{ visible().length === 1 ? 'plato' : 'platos' }}</p>
   <div class="grid gap-4 sm:grid-cols-2">
     @for (recipe of visible(); track recipe.id) {
       <article class="meal-panel p-4">
         <h2 class="text-lg font-semibold">{{ recipe.name }}</h2>
+        @if (recipe.ingredients.length) {
         <details class="my-3">
           <summary class="cursor-pointer">Ingredientes y preparación</summary>
           <ul class="ml-4 mt-2 list-disc">
@@ -22,6 +24,10 @@
             @for (step of recipe.steps; track $index) { <li>{{ step }}</li> }
           </ol>
         </details>
+        } @else {
+          <span class="mt-2 inline-block rounded-full bg-accent-bg px-2 py-1 text-xs font-semibold text-accent-default">Por completar</span>
+          <p class="my-3 text-sm text-fg-muted">El menú original solo tenía el nombre. Ajusta las porciones y agrega tus ingredientes y pasos en Mis recetas para calcular la compra.</p>
+        }
         <button type="button" class="meal-control" [disabled]="!!processing() || added().has(recipe.id)" (click)="add(recipe.id)">
           {{ added().has(recipe.id) ? 'En Mis recetas' : processing() === recipe.id ? 'Agregando…' : 'Agregar a Mis recetas' }}
         </button>

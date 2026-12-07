@@ -12,6 +12,7 @@
     "src/app/domain/entities/pilot-week.ts",
     "src/app/domain/entities/pilot-catalog.ts",
     "src/app/domain/catalog/starter-recipes.ts",
+    "src/app/domain/catalog/public-catalog.ts",
     "src/app/domain/catalog/plan-preparations.ts",
     "src/app/domain/catalog/meal-variants.ts",
     "src/app/domain/catalog/recipe-icons.ts"

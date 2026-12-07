@@ -40,7 +40,11 @@
                     </div>
                     <div class="recipe-name">
                         <h3>{{ recipe.name }}</h3>
-                        <small>{{ recipe.servings }} {{ recipe.servings === 1 ? 'porción' : 'porciones' }}</small>
+                        @if (recipe.ingredients.length) {
+                            <small>{{ recipe.servings }} {{ recipe.servings === 1 ? 'porción' : 'porciones' }}</small>
+                        } @else {
+                            <span class="cooked-badge badge-week">Faltan ingredientes</span>
+                        }
                         @if (recipe.cookingRecord; as record) {
                             <div>
                                 <span class="cooked-badge">Probada</span>

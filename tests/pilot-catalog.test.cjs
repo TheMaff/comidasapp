@@ -135,3 +135,20 @@ test('registrar una receta probada es idempotente y conserva su nota al cocinarl
     assert.throws(() => annotated.withCookingNote('a'.repeat(281),false),RangeError);
     assert.equal(annotated.withCookingNote('',false).weekSaver,false);
 });
+
+test('el catálogo histórico conserva los platos sin fingir cantidades ni reemplazar recetas existentes', () => {
+    const { publicCatalog, catalogRecipeForOwner } = require('../.pilot-test/domain/catalog/public-catalog');
+    const catalog = publicCatalog();
+    assert.equal(new Set(catalog.map(item => item.id)).size, catalog.length);
+    assert.equal(new Set(catalog.map(item => item.name.toLowerCase())).size, catalog.length);
+    const historical = catalog.filter(item => item.id.startsWith('historica-'));
+    assert.equal(historical.length, 52);
+    assert.ok(historical.every(item => !item.ingredients.length && !item.steps.length && item.servings === 1));
+    const template = catalogRecipeForOwner('cuenta', 'historica-arroz-chapsui-pollo');
+    assert.ok(template);
+    assert.equal(template.name,'Arroz con chapsui de pollo');
+    assert.equal(template.ownerId,'cuenta');
+    assert.equal(template.id,'cuenta__receta_base_historica-arroz-chapsui-pollo');
+    assert.deepEqual(Dish.fromPrimitives(template).ingredients,[]);
+    assert.ok(catalogRecipeForOwner('cuenta','garbanzos-guisados').ingredients.length);
+});
