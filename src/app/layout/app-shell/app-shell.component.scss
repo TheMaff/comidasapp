@@ -32,6 +32,7 @@
   border-bottom: 1px solid var(--meal-line);
 }
 .shell-toolbar .shell-brand, .shell-mobile-nav { display: none; }
+.shell-sidebar-toggle { margin-right: auto; padding: .45rem; min-width: 2.75rem; }
 .shell-greeting { color: var(--meal-muted); font-size: .875rem; overflow-wrap: anywhere; }
 .shell-avatar.mat-mdc-icon-button {
   display: grid;
@@ -64,9 +65,18 @@ nav a svg { flex: none; }
 nav a:hover { background: var(--meal-inset); }
 nav .shell-tab-active, nav .shell-tab-active:hover { color: var(--meal-surface); background: var(--meal-olive); }
 
+@media screen and (min-width: 768px) {
+  .shell-sidebar-compact { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .shell-sidebar-compact .shell-sidebar { padding-inline: .5rem; }
+  .shell-sidebar-compact .shell-brand { display: flex; justify-content: center; }
+  .shell-sidebar-compact .shell-brand span,
+  .shell-sidebar-compact .shell-desktop-nav a span { display: none; }
+  .shell-sidebar-compact .shell-desktop-nav a { justify-content: center; }
+}
+
 @media screen and (max-width: 767.98px) {
   .shell-container { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .shell-sidebar, .shell-greeting { display: none; }
+  .shell-sidebar, .shell-sidebar-toggle, .shell-greeting { display: none; }
   .shell-toolbar { justify-content: space-between; }
   .shell-toolbar .shell-brand { display: inline-flex; }
   .shell-main { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)); }

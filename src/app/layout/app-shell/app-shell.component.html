@@ -1,5 +1,5 @@
-<div class="shell-container">
-    <aside class="shell-sidebar">
+<div class="shell-container" [class.shell-sidebar-compact]="sidebarCompact()">
+    <aside id="desktop-sidebar" class="shell-sidebar">
         <ng-container *ngTemplateOutlet="brand"></ng-container>
         <nav aria-label="Navegación principal" class="shell-desktop-nav">
             <ng-container *ngTemplateOutlet="tabs"></ng-container>
@@ -7,6 +7,17 @@
     </aside>
 
     <header class="shell-toolbar">
+        <button type="button" class="meal-control shell-sidebar-toggle" (click)="toggleSidebar()"
+            [attr.aria-expanded]="!sidebarCompact()" aria-controls="desktop-sidebar"
+            [attr.aria-label]="sidebarCompact() ? 'Expandir menú lateral' : 'Plegar menú lateral'"
+            [attr.title]="sidebarCompact() ? 'Expandir menú lateral' : 'Plegar menú lateral'">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="M9 5v14"></path>
+                <path [attr.d]="sidebarCompact() ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'"></path>
+            </svg>
+        </button>
         <ng-container *ngTemplateOutlet="brand"></ng-container>
         <span class="shell-greeting">Hola, {{ userName$ | async }}</span>
         <button mat-icon-button [matMenuTriggerFor]="menuUser" class="shell-avatar" aria-label="Menú de perfil">
@@ -33,19 +44,20 @@
 </div>
 
 <ng-template #brand>
-    <a routerLink="/dashboard" class="shell-brand">
+    <a routerLink="/dashboard" class="shell-brand" aria-label="ComidasApp" title="ComidasApp">
         <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
             <rect width="32" height="32" rx="9" fill="var(--meal-olive)"></rect>
             <path d="M8 17h16M10 17a6 6 0 0112 0M16 10v1M10 20h12" fill="none" stroke="var(--meal-surface)" stroke-width="1.6" stroke-linecap="round"></path>
         </svg>
-        ComidasApp
+        <span>ComidasApp</span>
     </a>
 </ng-template>
 
 <ng-template #tabs let-mobile="mobile">
     @for (item of menu; track item.link) {
         @if (!mobile || item.mobile) {
-            <a [routerLink]="item.link" routerLinkActive="shell-tab-active" ariaCurrentWhenActive="page">
+            <a [routerLink]="item.link" routerLinkActive="shell-tab-active" ariaCurrentWhenActive="page"
+                [attr.aria-label]="item.label" [attr.title]="!mobile && sidebarCompact() ? item.label : null">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none"
                     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                     @switch (item.icon) {

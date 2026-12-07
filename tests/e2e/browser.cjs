@@ -59,6 +59,26 @@ async function flow(browser, base) {
     const desktopNav = page.getByRole('navigation',{name:'Navegación principal'});
     await desktopNav.getByRole('link',{name:'Inicio'}).waitFor();
     assert.equal(await desktopNav.getByRole('link',{name:'Inicio'}).getAttribute('aria-current'),'page');
+    const sidebar = page.locator('#desktop-sidebar');
+    const startWidth = (await sidebar.boundingBox()).width;
+    const collapseMenu = page.getByRole('button',{name:'Plegar menú lateral'});
+    assert.equal(await collapseMenu.getAttribute('aria-expanded'),'true');
+    await collapseMenu.focus();
+    await page.keyboard.press('Enter');
+    const expandMenu = page.getByRole('button',{name:'Expandir menú lateral'});
+    assert.equal(await expandMenu.getAttribute('aria-expanded'),'false');
+    assert.ok((await sidebar.boundingBox()).width < startWidth);
+    const recipesLink = desktopNav.getByRole('link',{name:'Recetas'});
+    assert.equal(await recipesLink.locator('span').isVisible(),false);
+    assert.equal(await recipesLink.getAttribute('title'),'Recetas');
+    await recipesLink.click();
+    await page.waitForURL('**/dishes');
+    await page.reload();
+    await expandMenu.waitFor();
+    assert.equal(await expandMenu.getAttribute('aria-expanded'),'false');
+    await expandMenu.click();
+    assert.equal(await collapseMenu.getAttribute('aria-expanded'),'true');
+    await desktopNav.getByRole('link',{name:'Inicio'}).click();
     await page.getByRole('region',{name:'La mesa de hoy'}).waitFor();
     const iconIsLocal = await page.evaluate(async () => {
         const faces = await document.fonts.load('24px "Meal UI Icons"');
@@ -237,6 +257,7 @@ async function flow(browser, base) {
     // Verify mobile behavior on narrow and standard phone widths after
     // completing the same desktop flow with the same generated plan.
     await page.setViewportSize({width:390,height:844});
+    assert.equal(await collapseMenu.isVisible(),false);
     const nav = page.getByRole('navigation',{name:'Navegación móvil'});
     await nav.getByRole('link',{name:'Inicio'}).click();
     const table = page.getByRole('region',{name:'La mesa de hoy'});
