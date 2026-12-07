@@ -1,11 +1,11 @@
-<div class="min-h-screen bg-canvas-subtle flex flex-col justify-center items-center py-12 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-canvas-page px-4 flex flex-col justify-center items-center py-12 sm:px-6 lg:px-8">
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center mb-6">
         <div
             class="mx-auto h-12 w-12 bg-primary-default rounded-full flex items-center justify-center text-white mb-4 shadow-sm">
             <mat-icon>restaurant</mat-icon>
         </div>
-        <h2 class="text-3xl font-extrabold text-fg-default tracking-tight">
+        <h2 class="meal-title text-3xl font-extrabold text-fg-default tracking-tight">
             Inicia sesión
         </h2>
         <p class="mt-2 text-sm text-fg-muted">
@@ -13,8 +13,8 @@
         </p>
     </div>
 
-    <div class="sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="bg-white py-8 px-4 shadow-gh sm:rounded-lg sm:px-10 border border-border-default">
+    <div class="mx-auto w-full max-w-md">
+        <div class="meal-panel py-7 px-4 sm:px-8">
 
             <form [formGroup]="form" (ngSubmit)="onSubmitEmail()" class="space-y-6">
 
@@ -47,10 +47,10 @@
                     </div>
 
                     <div class="text-sm">
-                        <a (click)="onForgotPassword()"
+                        <button type="button" (click)="onForgotPassword()"
                             class="font-medium text-accent-default hover:text-accent-hover cursor-pointer hover:underline">
                             ¿Olvidaste tu contraseña?
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -70,14 +70,14 @@
                         <div class="w-full border-t border-border-default"></div>
                     </div>
                     <div class="relative flex justify-center text-sm">
-                        <span class="px-2 bg-white text-fg-muted">O continúa con</span>
+                        <span class="px-2 bg-canvas-default text-fg-muted">O continúa con</span>
                     </div>
                 </div>
 
                 <div class="mt-6 grid grid-cols-2 gap-3">
                     <button (click)="loginWithGoogle()"
-                        class="w-full inline-flex justify-center py-2 px-4 border border-border-default rounded-md shadow-sm bg-white text-sm font-medium text-fg-default hover:bg-canvas-subtle transition-colors">
-                        <span class="sr-only">Sign in with Google</span>
+                        class="w-full inline-flex justify-center py-2 px-4 border border-border-default rounded-md shadow-sm bg-canvas-default text-sm font-medium text-fg-default hover:bg-canvas-subtle transition-colors">
+                        <span class="sr-only">Iniciar sesión con Google</span>
                         <svg class="h-5 w-5" viewBox="0 0 24 24">
                             <path
                                 d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"
@@ -86,7 +86,7 @@
                         <span class="ml-2">Google</span>
                     </button>
                     <div
-                        class="w-full inline-flex justify-center py-2 px-4 border border-border-default rounded-md shadow-sm bg-gray-50 text-sm font-medium text-fg-muted cursor-not-allowed">
+                        class="w-full inline-flex justify-center py-2 px-4 border border-border-default rounded-md shadow-sm bg-canvas-subtle text-sm font-medium text-fg-muted cursor-not-allowed">
                         <span class="ml-2">Facebook</span>
                     </div>
                 </div>

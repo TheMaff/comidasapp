@@ -1,72 +1,52 @@
-
-
-.toolbar-title {
-  font-weight: 600;
+.dashboard-table { display:grid; gap:.85rem; margin-bottom:1.1rem; color:var(--meal-ink); }
+.mesa-hero,.mesa-prep { position:relative; overflow:hidden; padding:1rem; border:1px solid var(--meal-line); border-radius:1.2rem; }
+.mesa-hero { background:var(--meal-warm); }
+.mesa-prep { background:var(--meal-olive-soft); border-color:var(--meal-line); }
+.mesa-kicker { color:var(--meal-clay); font-weight:750; font-size:.64rem; letter-spacing:.125em; }
+.mesa-date,.mesa-dates { font-size:.8rem; color:var(--meal-muted); margin:.2rem 0; text-transform:capitalize; }
+.mesa-illustration { position:absolute; width:6.5rem; height:auto; right:.65rem; top:.65rem; pointer-events:none; }
+.mesa-dish-icon {
+  aspect-ratio: 1; display: grid; place-items: center; padding: .35rem;
+  border-radius: 50%; background: var(--meal-surface); border: 1px solid var(--meal-line);
 }
-
-.placeholder {
-  height: 200px;
-  border: 1px dashed rgba(0, 0, 0, .2);
-  display: grid;
-  place-items: center;
-  color: rgba(0, 0, 0, .5);
+.mesa-dish-icon img { width: 100%; height: 100%; object-fit: contain; }
+.mesa-lead,.mesa-hero h2 { position:relative; max-width:calc(100% - 6.4rem); }
+.mesa-hero h2 {
+  min-height:2.3rem; margin:.5rem 0 .6rem; font:700 clamp(1.55rem,6vw,2.25rem)/1.06 Georgia,serif;
+  letter-spacing:-.04em; overflow-wrap:anywhere;
 }
-
-/* Responsivo: sidebar colapsa bajo lg */
-@media (max-width: 991.98px) {
-  .shell-sidenav {
-    width: 240px;
-  }
+.mesa-prep h2 { font:700 1.35rem/1.1 Georgia,serif; margin:.35rem 0 .55rem; }
+.mesa-tanda { font-weight:750; margin:0; }
+.mesa-tanda span { font-size:.85rem; font-weight:600; }
+.mesa-servings { display:flex; flex-wrap:wrap; gap:.35rem; margin:.15rem 0 .7rem; padding:0; list-style:none; }
+.mesa-servings li { border-radius:.6rem; background:var(--meal-inset); padding:.3rem .55rem; font-size:.82rem; }
+.mesa-primary,.mesa-links > *, .mesa-amounts summary,.mesa-prep a {
+  display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:700; cursor:pointer;
 }
+.mesa-primary { border:0; border-radius:.65rem; background:var(--meal-olive); color:var(--meal-surface); padding:.4rem .85rem; text-decoration:none; }
+.mesa-links { display:flex; flex-wrap:wrap; gap:.15rem .85rem; margin-top:.2rem; }
+.mesa-links > *, .mesa-prep a { color:var(--meal-clay); text-decoration:underline; text-underline-offset:.18rem; }
+.mesa-links button:disabled,.mesa-primary:disabled { opacity:.62; }
+.mesa-directions ol,.mesa-amounts ul { padding-left:1.2rem; margin:.6rem 0; font-size:.88rem; }
+.mesa-directions li + li { margin-top:.3rem; }
+.mesa-amounts summary { color:var(--meal-olive); text-decoration:underline; text-underline-offset:.18rem; }
+.mesa-feedback { color:var(--meal-muted); font-size:.81rem; margin:.22rem 0 0; }
+.mesa-feedback:empty { display:none; }
 
-/* Evita recortes de labels de Material en layouts estrechos */
-.mat-mdc-form-field {
-  width: 100%;
+
+.mesa-progress {
+  display: block; width: 100%; height: .3rem; margin-top: .75rem;
+  border: 0; appearance: none; overflow: hidden;
+  background: var(--meal-inset); color: var(--meal-olive); border-radius: 1rem;
 }
+.mesa-progress::-webkit-progress-bar { background: var(--meal-inset); }
+.mesa-progress::-webkit-progress-value { background: var(--meal-olive); }
+.mesa-progress::-moz-progress-bar { background: var(--meal-olive); }
 
-.mat-mdc-text-field-wrapper,
-.mat-mdc-form-field-flex,
-.mat-mdc-form-field-infix {
-  overflow: visible;
+@media screen and (min-width: 1024px) {
+  .dashboard-table:has(.mesa-prep) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .mesa-hero,.mesa-prep { padding: 1.25rem; }
 }
-
-.dashboard-mobile { display: none; }
-
 @media screen and (max-width: 767.98px) {
   .dashboard-intro { display: none; }
-  .dashboard-mobile { display:grid; gap:.85rem; margin-bottom:1.1rem; color:#293a2b; }
-  .mesa-hero,.mesa-prep { position:relative; overflow:hidden; padding:1rem; border:1px solid #e1d0b8; border-radius:1.2rem; }
-  .mesa-hero { background:#fff5e4; }
-  .mesa-prep { background:#eef0e4; border-color:#d7ddc6; }
-  .mesa-kicker { color:#81442e; font-weight:750; font-size:.64rem; letter-spacing:.125em; }
-  .mesa-date,.mesa-dates { font-size:.8rem; color:#5d5547; margin:.2rem 0; text-transform:capitalize; }
-  .mesa-illustration { position:absolute; width:6.5rem; height:auto; right:.65rem; top:.65rem; pointer-events:none; }
-  .mesa-dish-icon {
-    aspect-ratio: 1; display: grid; place-items: center; padding: .35rem;
-    border-radius: 50%; background: #fff9ed; border: 1px solid #e5c7a6;
-  }
-  .mesa-dish-icon img { width: 100%; height: 100%; object-fit: contain; }
-  .mesa-lead,.mesa-hero h2 { position:relative; max-width:calc(100% - 6.4rem); }
-  .mesa-hero h2 {
-    min-height:2.3rem; margin:.5rem 0 .6rem; font:700 clamp(1.55rem,6vw,2.25rem)/1.06 Georgia,serif;
-    letter-spacing:-.04em; overflow-wrap:anywhere;
-  }
-  .mesa-prep h2 { font:700 1.35rem/1.1 Georgia,serif; margin:.35rem 0 .55rem; }
-  .mesa-tanda { font-weight:750; margin:0; }
-  .mesa-tanda span { font-size:.85rem; font-weight:600; }
-  .mesa-servings { display:flex; flex-wrap:wrap; gap:.35rem; margin:.15rem 0 .7rem; padding:0; list-style:none; }
-  .mesa-servings li { border-radius:.6rem; background:#f1e2ce; padding:.3rem .55rem; font-size:.82rem; }
-  .mesa-primary,.mesa-links > *, .mesa-amounts summary,.mesa-prep a {
-    display:inline-flex; align-items:center; min-height:2.75rem; font-size:.85rem; font-weight:700; cursor:pointer;
-  }
-  .mesa-primary { border:0; border-radius:.65rem; background:#354a35; color:#fffaf1; padding:.4rem .85rem; text-decoration:none; }
-  .mesa-links { display:flex; flex-wrap:wrap; gap:.15rem .85rem; margin-top:.2rem; }
-  .mesa-links > *, .mesa-prep a { color:#65432e; text-decoration:underline; text-underline-offset:.18rem; }
-  .mesa-links button:disabled,.mesa-primary:disabled { opacity:.62; }
-  .mesa-directions ol,.mesa-amounts ul { padding-left:1.2rem; margin:.6rem 0; font-size:.88rem; }
-  .mesa-directions li + li { margin-top:.3rem; }
-  .mesa-amounts summary { color:#2d4b34; text-decoration:underline; text-underline-offset:.18rem; }
-  .mesa-feedback { color:#69503a; font-size:.81rem; margin:.22rem 0 0; }
-  .mesa-feedback:empty { display:none; }
-  .dashboard-mobile :is(a,button,summary):focus-visible { outline:2px solid #914123; outline-offset:2px; }
 }

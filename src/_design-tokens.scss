@@ -1,0 +1,25 @@
+/* Paleta compartida entre Tailwind, Material y componentes. */
+:root {
+  --meal-page: #fbf6ec;
+  --meal-surface: #fffdf8;
+  --meal-warm: #fff5e4;
+  --meal-inset: #f5ebdc;
+  --meal-line: #dfd2be;
+  --meal-line-soft: #ebe1d2;
+  --meal-ink: #25382a;
+  --meal-muted: #60594b;
+  --meal-olive: #354a35;
+  --meal-olive-hover: #263c2b;
+  --meal-olive-soft: #edf2e6;
+  --meal-clay: #843e29;
+  --meal-clay-hover: #65301e;
+  --meal-clay-soft: #f5e6d6;
+  --meal-danger: #a12631;
+  --meal-danger-soft: #fbe9e7;
+  --meal-focus: #8b4229;
+  --meal-radius: .85rem;
+  --meal-radius-small: .65rem;
+  --meal-shadow: 0 1px 3px rgb(67 48 28 / 9%);
+  --meal-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --meal-display: Georgia, serif;
+}

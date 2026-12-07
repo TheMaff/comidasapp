@@ -1,45 +1,18 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `var(--meal-${name})`;
+
 module.exports = {
-  content: [
-    "./src/**/*.{html,ts}",
-  ],
+  content: ['./src/**/*.{html,ts}'],
   theme: {
     extend: {
       colors: {
-        // Base (Fondos y Bordes)
-        canvas: {
-          default: '#ffffff',
-          subtle: '#f6f8fa', // Fondo lateral / headers
-          inset: '#f6f8fa',
-        },
-        border: {
-          default: '#d0d7de',
-          muted: '#d8dee4',
-        },
-        fg: {
-          default: '#24292f', // Texto casi negro
-          muted: '#57606a', // Texto gris
-        },
-        // COLOR PRINCIPAL (VERDE)
-        primary: {
-          default: '#2da44e', // GitHub Green (Success) - Tu color de marca
-          hover: '#2c974b',
-          bg: '#dafbe1', // Fondo verde muy suave
-        },
-        // Acentos secundarios
-        accent: {
-          default: '#0969da', // Azul solo para enlaces de texto, no para bloques grandes
-        },
-        danger: {
-          default: '#cf222e',
-          bg: '#ffebe9'
-        }
-      },
-      boxShadow: {
-        'gh': '0 1px 3px rgba(27,31,36,0.12)',
-        'header': '0 1px 0 rgba(27,31,36,0.04)', // Sombra sutil solo abajo
+        canvas: { default: token('surface'), subtle: token('warm'), inset: token('inset'), page: token('page') },
+        border: { default: token('line'), muted: token('line-soft') },
+        fg: { default: token('ink'), muted: token('muted') },
+        primary: { default: token('olive'), hover: token('olive-hover'), bg: token('olive-soft') },
+        accent: { default: token('clay'), hover: token('clay-hover'), bg: token('clay-soft') },
+        danger: { DEFAULT: token('danger'), bg: token('danger-soft') }
       }
-    },
-  },
-  plugins: [],
-}
+    }
+  }
+};

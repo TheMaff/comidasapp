@@ -10,16 +10,16 @@
   .planner-mobile-tools { display: block; position: relative; flex-shrink: 0; }
   .planner-mobile-tools summary {
     display: flex; align-items: center; min-height: 2.75rem; padding: .35rem .65rem;
-    border: 1px solid #ded3c3; border-radius: .8rem; color: #25382a;
-    background: #fffdf7; cursor: pointer; font-size: .85rem;
+    border: 1px solid var(--meal-line); border-radius: .8rem; color: var(--meal-ink);
+    background: var(--meal-surface); cursor: pointer; font-size: .85rem;
   }
   .planner-mobile-tools div {
     position: absolute; z-index: 2; right: 0; min-width: 10rem; padding: .25rem;
-    border: 1px solid #ded3c3; border-radius: .6rem; background: #fffdf7; box-shadow: 0 3px 10px #3e362024;
+    border: 1px solid var(--meal-line); border-radius: .6rem; background: var(--meal-surface); box-shadow: var(--meal-shadow);
   }
   .planner-mobile-tools button { display: block; width: 100%; min-height: 2.75rem; padding: .25rem .5rem; text-align: left; }
-  .planner-mobile-tools button:last-child { color: #8b4229; }
-  .mobile-calendar { display: block; color: #25382a; margin-bottom: 1.25rem; }
+  .planner-mobile-tools button:last-child { color: var(--meal-clay); }
+  .mobile-calendar { display: block; color: var(--meal-ink); margin-bottom: 1.25rem; }
   .mobile-calendar-top, .mobile-week-controls {
     display: flex;
     gap: .5rem;
@@ -28,35 +28,35 @@
   }
   .mobile-calendar-top h3 { font-size: 1.15rem; font-weight: 750; margin: 0; }
   .mobile-eyebrow {
-    font-size: .65rem; letter-spacing: .12em; font-weight: 750; color: #8b4229;
+    font-size: .65rem; letter-spacing: .12em; font-weight: 750; color: var(--meal-clay);
   }
   .mobile-view-switch, .mobile-week-controls button {
-    min-width: 2.75rem; min-height: 2.75rem; border: 1px solid #ded3c3;
-    padding: .35rem .7rem; border-radius: .8rem; background: #fffdf7; color: #25382a;
+    min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--meal-line);
+    padding: .35rem .7rem; border-radius: .8rem; background: var(--meal-surface); color: var(--meal-ink);
     display: inline-grid; place-items: center; font-size: .85rem; font-weight: 650;
   }
   .mobile-week-controls { margin: .75rem 0; font-weight: 650; }
   .mobile-week-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
   .mobile-day {
     min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: .65rem;
-    width: 100%; padding: .65rem .8rem; text-align: left; border: 1px solid #e4dacb; border-radius: .85rem;
-    color: #25382a; background: #fffdf7; box-shadow: 0 1px 2px #3e362012;
+    width: 100%; padding: .65rem .8rem; text-align: left; border: 1px solid var(--meal-line); border-radius: var(--meal-radius);
+    color: var(--meal-ink); background: var(--meal-surface); box-shadow: var(--meal-shadow);
   }
   .mobile-meal-icon { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; }
   .mobile-day-text { flex: 1 1 auto; display: grid; gap: .12rem; min-width: 0; }
-  .mobile-day-date { font-size: .76rem; color: #665943; text-transform: capitalize; }
+  .mobile-day-date { font-size: .76rem; color: var(--meal-muted); text-transform: capitalize; }
   .mobile-day-date strong {
-    margin-left: .25rem; font-size: .7rem; color: #793820; background: #f6e4d6; border-radius: 1rem; padding: .12rem .4rem;
+    margin-left: .25rem; font-size: .7rem; color: var(--meal-clay); background: var(--meal-clay-soft); border-radius: 1rem; padding: .12rem .4rem;
   }
   .mobile-day-name { font-weight: 750; overflow-wrap: anywhere; }
-  .mobile-day-servings { font-size: .8rem; color: #475948; overflow-wrap: anywhere; }
+  .mobile-day-servings { font-size: .8rem; color: var(--meal-muted); overflow-wrap: anywhere; }
   .mobile-chevron { flex-shrink: 0; font-size: 1.4rem; line-height: 1; }
-  .mobile-today { border-color: #748966; background: #eff3e8; }
+  .mobile-today { border-color: var(--meal-olive); background: var(--meal-olive-soft); }
   .mobile-day:disabled, .mobile-week-controls button:disabled { opacity: .68; cursor: default; }
-  .mobile-calendar button:focus-visible { outline: 2px solid #994813; outline-offset: 1px; }
+
   .planner-month:not(.planner-month-mobile) { display: none; }
   .planner-month-cell { min-height: 3.75rem; padding: .2rem; overflow: hidden; }
   .planner-month-dish { font-size: .63rem; line-height: 1.1; box-shadow: none; padding: .125rem; }
   .planner-month-day-number { font-size: .75rem; }
-  .planner-preparations { background: #fffdf7; border-color: #e4dacb; border-radius: .85rem; }
+
 }

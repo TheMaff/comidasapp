@@ -2,11 +2,11 @@
 
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-            <h2 class="text-2xl font-semibold text-fg-default">Lista de Compras</h2>
+            <h2 class="meal-title text-2xl font-semibold text-fg-default">Lista de Compras</h2>
             <p class="text-sm text-fg-muted">Ingredientes de los platos asignados a tu calendario, sumados según sus porciones. No incluye platos que no estén en el calendario.</p>
         </div>
 
-        <div class="shopping-week flex items-center bg-white border border-border-default rounded-md shadow-sm">
+        <div class="shopping-week meal-panel flex items-center">
             <button mat-icon-button (click)="changeWeek(-1)" aria-label="Semana anterior" matTooltip="Semana anterior">
                 <mat-icon class="text-fg-muted">chevron_left</mat-icon>
             </button>
@@ -28,7 +28,7 @@
     <div *ngIf="loading()" class="py-12 flex justify-center">
         <div class="flex flex-col items-center gap-3 text-fg-muted">
             <span
-                class="animate-spin h-6 w-6 border-2 border-primary-DEFAULT border-t-transparent rounded-full block"></span>
+                class="animate-spin h-6 w-6 border-2 border-primary-default border-t-transparent rounded-full block"></span>
             <span class="text-sm">Calculando ingredientes...</span>
         </div>
     </div>
@@ -36,31 +36,31 @@
     <div *ngIf="!loading() && viewData()?.list?.items?.length === 0"
         class="border border-dashed border-border-default rounded-lg p-10 text-center bg-canvas-subtle">
         <div
-            class="w-12 h-12 bg-white border border-border-default rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+            class="w-12 h-12 bg-canvas-default border border-border-default rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
             <mat-icon class="text-fg-muted">remove_shopping_cart</mat-icon>
         </div>
         <h3 class="text-base font-semibold text-fg-default">Tu lista está vacía</h3>
         <p class="text-sm text-fg-muted mb-6">No hay ingredientes calculables en este calendario.</p>
         <a routerLink="/planner"
-            class="bg-primary-DEFAULT hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm no-underline inline-flex items-center gap-2">
+            class="bg-primary-default hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm no-underline inline-flex items-center gap-2">
             <mat-icon class="icon-sm">calendar_today</mat-icon> Ir al Planificador
         </a>
     </div>
 
     <div *ngIf="!loading() && viewData()?.list as shoppingList"
-        class="border border-border-default rounded-md bg-white shadow-sm overflow-hidden">
+        class="meal-panel overflow-hidden">
 
         <div class="bg-canvas-subtle px-4 py-3 border-b border-border-default flex justify-between items-center">
             <div class="flex items-center gap-2">
                 <span class="text-sm font-semibold text-fg-default">Ingredientes</span>
                 <span
-                    class="bg-white border border-border-default px-2 py-0.5 rounded-full text-xs font-medium text-fg-muted">
+                    class="bg-canvas-default border border-border-default px-2 py-0.5 rounded-full text-xs font-medium text-fg-muted">
                     {{ shoppingList.items.length }}
                 </span>
             </div>
 
             <button (click)="copyToClipboard(shoppingList)"
-                class="text-xs font-medium text-fg-muted hover:text-accent-DEFAULT flex items-center gap-1 transition-colors">
+                class="text-xs font-medium text-fg-muted hover:text-accent-default flex items-center gap-1 transition-colors">
                 <mat-icon class="icon-xs">content_copy</mat-icon> Copiar texto
             </button>
         </div>
@@ -79,7 +79,7 @@
                     </p>
                 </div>
 
-                <div *ngIf="item.checked" class="text-primary-DEFAULT animate-in fade-in zoom-in duration-200">
+                <div *ngIf="item.checked" class="text-primary-default animate-in fade-in zoom-in duration-200">
                     <mat-icon class="icon-sm">check</mat-icon>
                 </div>
             </label>

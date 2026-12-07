@@ -1,19 +1,19 @@
 @if (error) { <p role="alert" class="text-red-700">{{ error }}</p> }
-<div class="min-h-[80vh] flex flex-col items-center justify-center p-4">
+<div class="min-h-[80vh] flex flex-col items-center justify-center sm:p-4">
 
-    <div class="w-full max-w-lg bg-white border border-border-default rounded-lg shadow-sm overflow-hidden">
+    <div class="w-full max-w-lg meal-panel overflow-hidden">
 
         <div class="bg-canvas-subtle px-6 py-4 border-b border-border-default flex justify-between items-center">
             <div>
                 <h3 class="text-sm font-semibold text-fg-default m-0">Detalle del Día</h3>
                 <p class="text-xs text-fg-muted mt-0.5">{{ date | date:'fullDate':'+0000' | titlecase }}</p>
             </div>
-            <button mat-icon-button [routerLink]="['/planner/calendar']" [queryParams]="{ start: start, days: days }">
+            <button mat-icon-button aria-label="Volver al calendario" [routerLink]="['/planner/calendar']" [queryParams]="{ start: start, days: days }">
                 <mat-icon class="text-fg-muted">close</mat-icon>
             </button>
         </div>
 
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
             <ng-container *ngIf="!loading; else loadingTpl">
 
                 @if (eatingOut) {
@@ -53,7 +53,7 @@
                                                 <label class="text-sm">
                                                     Variante
                                                     <select [attr.aria-label]="'Variante de ' + member.name" [value]="selection.mode" (change)="changeMode(member.id, $any($event.target).value)"
-                                                        class="block w-full border rounded px-2 py-2">
+                                                        class="meal-input">
                                                         @if (!isModeAvailable(selection.mode)) {
                                                             <option [value]="selection.mode" disabled selected>Variante no disponible</option>
                                                         }
@@ -66,7 +66,7 @@
                                                     <label class="text-sm">
                                                         Agregar acompañamiento
                                                         <select [attr.aria-label]="'Acompañamiento de ' + member.name" [value]="selection.sideDishId ?? ''" (change)="changeSide(member.id, $any($event.target).value)"
-                                                            class="block w-full border rounded px-2 py-2">
+                                                            class="meal-input">
                                                             <option value="">Sin extra</option>
                                                             @for (dish of dishes; track dish.id) {
                                                                 @if (dish.id !== selectedDishId) {
@@ -87,13 +87,13 @@
                     </section>
                 }
 
-                <div class="flex justify-end gap-3">
+                <div class="flex flex-wrap justify-end gap-2">
                     <a [routerLink]="['/planner/calendar']" [queryParams]="{ start: start, days: days }"
                         class="px-4 py-2 border border-border-default rounded-md text-sm font-medium text-fg-default hover:bg-canvas-subtle transition-colors no-underline flex items-center">
                         Cancelar
                     </a>
                     <button (click)="save()" [disabled]="saving || !selectedDishId || !plan || hasUnavailableVariants"
-                        class="bg-primary-DEFAULT hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                        class="bg-primary-default hover:bg-primary-hover text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                         <span *ngIf="saving"
                             class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full block"></span>
                         {{ saving ? 'Guardando...' : 'Confirmar Selección' }}
@@ -105,7 +105,7 @@
             <ng-template #loadingTpl>
                 <div class="py-10 text-center text-fg-muted">
                     <span
-                        class="animate-spin h-5 w-5 border-2 border-primary-DEFAULT border-t-transparent rounded-full inline-block mr-2 align-middle"></span>
+                        class="animate-spin h-5 w-5 border-2 border-primary-default border-t-transparent rounded-full inline-block mr-2 align-middle"></span>
                     Cargando información...
                 </div>
             </ng-template>

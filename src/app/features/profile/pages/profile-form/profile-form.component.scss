@@ -5,7 +5,7 @@
   display: flex;
   gap: .5rem;
   padding: .5rem;
-  background: var(--mat-sys-surface, #fff);
-  border-top: 1px solid rgba(0, 0, 0, .08);
+  background: var(--meal-surface);
+  border-top: 1px solid var(--meal-line);
   z-index: 2;
 }

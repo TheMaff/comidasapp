@@ -10,19 +10,19 @@ import { operationError } from '../../../../application/services/operation-error
 // Tus importaciones de negocio
 import { ListUserDishes } from '../../../../application/services/list-user-dishes.usecase';
 import { AuthService } from '../../../../services/auth.service';
-import { MaterialModule } from 'src/app/material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Dish } from '../../../../domain/entities/dish';
 import { EditRecipe } from '../../../../application/services/edit-recipe.usecase';
 import { CookingNoteDialogComponent, type CookingNoteDraft } from '../../components/cooking-note-dialog.component';
-import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
   standalone: true,
   imports: [
     CommonModule,
-    MaterialModule,
-    SharedModule,
+    MatButtonModule,
+    MatIconModule,
     RouterModule,
     MatDialogModule
   ],
@@ -43,7 +43,6 @@ export class DishesListComponent {
   readonly cookingError = signal('');
 
   iconFor(name: string, id: string | null) { return foodIconUrl(recipeIcon(name,id).id); }
-  displayedColumns = ['name', 'servings', 'actions'];
 
   // 2. Estado Reactivo: Señal para el loading
   loading = signal<boolean>(true);

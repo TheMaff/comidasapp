@@ -1,93 +1,63 @@
-<mat-sidenav-container class="shell-container h-screen bg-canvas-default">
+<div class="shell-container">
+    <aside class="shell-sidebar">
+        <ng-container *ngTemplateOutlet="brand"></ng-container>
+        <nav aria-label="Navegación principal" class="shell-desktop-nav">
+            <ng-container *ngTemplateOutlet="tabs"></ng-container>
+        </nav>
+    </aside>
 
-    <mat-sidenav #drawer class="shell-sidenav w-64 border-r border-border-default bg-canvas-subtle"
-        [mode]="(isDesktop$ | async) ? 'side' : 'over'" [opened]="(isDesktop$ | async) ? true : false">
+    <header class="shell-toolbar">
+        <ng-container *ngTemplateOutlet="brand"></ng-container>
+        <span class="shell-greeting">Hola, {{ userName$ | async }}</span>
+        <button mat-icon-button [matMenuTriggerFor]="menuUser" class="shell-avatar" aria-label="Menú de perfil">
+            @if (userPhoto$ | async; as photo) {
+                <img [src]="photo" alt="" width="40" height="40">
+            } @else {
+                <span aria-hidden="true">{{ (userName$ | async)?.charAt(0)?.toUpperCase() }}</span>
+            }
+        </button>
+        <mat-menu #menuUser="matMenu">
+            <button mat-menu-item routerLink="/profile"><mat-icon>person</mat-icon>Perfil</button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="logout()"><mat-icon color="warn">logout</mat-icon>Salir</button>
+        </mat-menu>
+    </header>
 
-        <div class="h-16 flex align-items-center px-4 border-b border-border-default bg-canvas-subtle">
-            <div class="flex items-center gap-2 text-fg-default">
-                <div class="w-8 h-8 rounded bg-primary-default flex items-center justify-center text-white">
-                    <mat-icon class="text-sm">restaurant</mat-icon>
-                </div>
-                <span class="font-semibold tracking-tight">ComidasApp</span>
-            </div>
-        </div>
+    <main #mainContent class="shell-main">
+        <div class="max-w-6xl mx-auto"><router-outlet></router-outlet></div>
+    </main>
 
-        <div class="p-2">
-            <mat-nav-list>
-                <a *ngFor="let item of menu" [routerLink]="item.link"
-                    routerLinkActive="bg-white shadow-sm text-fg-default font-semibold border-border-muted"
-                    class="rounded-md mb-1 text-fg-muted hover:bg-gray-200 transition-all border border-transparent no-underline flex items-center px-3 py-2">
-                    <mat-icon class="mr-3 text-fg-muted icon-sm">{{item.icon}}</mat-icon>
-                    <span class="text-sm">{{item.label}}</span>
-                </a>
-            </mat-nav-list>
-        </div>
-    </mat-sidenav>
+    <nav class="shell-mobile-nav" aria-label="Navegación móvil">
+        <ng-container *ngTemplateOutlet="tabs; context: { mobile: true }"></ng-container>
+    </nav>
+</div>
 
-    <mat-sidenav-content class="shell-content bg-canvas-default flex flex-col">
+<ng-template #brand>
+    <a routerLink="/dashboard" class="shell-brand">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="var(--meal-olive)"></rect>
+            <path d="M8 17h16M10 17a6 6 0 0112 0M16 10v1M10 20h12" fill="none" stroke="var(--meal-surface)" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        ComidasApp
+    </a>
+</ng-template>
 
-        <mat-toolbar
-            class="shell-toolbar !bg-canvas-default !text-fg-default border-b border-border-default h-16 px-4 shadow-header flex justify-between items-center">
-        
-            <div class="flex items-center">
-                <button mat-icon-button (click)="drawer.toggle()" class="shell-drawer-toggle mr-2 lg:hidden text-fg-muted" aria-label="Abrir menú">
-                    <mat-icon>menu</mat-icon>
-                </button>
-                <span class="hidden md:inline text-sm font-medium text-fg-muted">Dashboard / Resumen</span>
-                <a routerLink="/dashboard" class="shell-brand md:hidden">
-                    <svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32">
-                        <rect width="32" height="32" rx="9" fill="#354a35"></rect>
-                        <path d="M8 17h16M10 17a6 6 0 0112 0M16 10v1M10 20h12" fill="none" stroke="#fffaf1" stroke-width="1.6" stroke-linecap="round"></path>
-                    </svg> ComidasApp
-                </a>
-            </div>
-        
-            <div class="flex items-center gap-3">
-                <span class="text-sm font-medium hidden sm:block">
-                    Hola, {{ userName$ | async }}
-                </span>
-        
-                <button mat-icon-button [matMenuTriggerFor]="menuUser" aria-label="Menú de perfil"
-                    class="border border-border-default rounded-full !w-10 !h-10 !p-0 !flex items-center justify-center overflow-hidden">
-                    <img [src]="userPhoto$ | async" class="hidden md:block !w-full !h-full object-cover rounded-full" alt="">
-                    <span class="shell-avatar md:hidden" aria-hidden="true">{{ (userName$ | async)?.charAt(0)?.toUpperCase() }}</span>
-                </button>
-            </div>
-        
-            <mat-menu #menuUser="matMenu" class="mt-2">
-                <button mat-menu-item routerLink="/profile">
-                    <mat-icon>person</mat-icon> <span>Perfil</span>
-                </button>
-                <mat-divider></mat-divider>
-        
-                <button mat-menu-item (click)="logout()" class="text-danger-DEFAULT">
-                    <mat-icon color="warn">logout</mat-icon> <span>Salir</span>
-                </button>
-            </mat-menu>
-        </mat-toolbar>
-
-        <main #mainContent class="shell-main flex-grow p-6 overflow-y-auto bg-white">
-            <div class="max-w-6xl mx-auto">
-                <router-outlet></router-outlet>
-            </div>
-        </main>
-
-        <nav class="shell-mobile-nav" aria-label="Navegación móvil">
-            <a *ngFor="let item of mobileMenu" [routerLink]="item.link"
-                routerLinkActive="shell-tab-active" ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="{ exact: false }">
+<ng-template #tabs let-mobile="mobile">
+    @for (item of menu; track item.link) {
+        @if (!mobile || item.mobile) {
+            <a [routerLink]="item.link" routerLinkActive="shell-tab-active" ariaCurrentWhenActive="page">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none"
                     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                     @switch (item.icon) {
                         @case ('home') { <path d="M3.5 11 12 4l8.5 7M6 10v10h12V10m-8 10v-5h4v5"></path> }
                         @case ('event') { <path d="M4 7h16v13H4zM8 4v5m8-5v5M4 11h16"></path> }
-                        @case ('restaurant_menu') { <path d="M5 5h5a2 2 0 012 2v13a3 3 0 00-2-1H5zM19 5h-5a2 2 0 00-2 2v13a3 3 0 012-1h5z"></path> }
-                        @case ('shopping_cart') { <path d="M3 5h2l2 10h11l2-7H6m3 11h.01m7 0h.01"></path> }
+                        @case ('recipes') { <path d="M5 5h5a2 2 0 012 2v13a3 3 0 00-2-1H5zM19 5h-5a2 2 0 00-2 2v13a3 3 0 012-1h5z"></path> }
+                        @case ('cart') { <path d="M3 5h2l2 10h11l2-7H6m3 11h.01m7 0h.01"></path> }
+                        @case ('profile') { <circle cx="12" cy="8" r="3"></circle><path d="M5 20v-1a7 7 0 0114 0v1"></path> }
                     }
                 </svg>
                 <span>{{ item.label }}</span>
             </a>
-        </nav>
-
-    </mat-sidenav-content>
-</mat-sidenav-container>
+        }
+    }
+</ng-template>

@@ -2,7 +2,7 @@
 
     <div class="recipe-top flex justify-between items-center mb-6">
         <div>
-            <h2 class="text-2xl font-semibold text-fg-default">{{ dishId ? 'Editar receta' : 'Nueva receta' }}</h2>
+            <h2 class="meal-title text-2xl font-semibold text-fg-default">{{ dishId ? 'Editar receta' : 'Nueva receta' }}</h2>
             <p class="text-sm text-fg-muted">{{ dishId ? 'Revisa sus ingredientes y pasos, o actualiza la receta.' : 'Añade un nuevo plato a tu colección.' }}</p>
         </div>
 
@@ -30,7 +30,7 @@
     @if (error()) { <p role="alert">{{ error() }}</p> }
     <form *ngIf="!loading() && !error()" [formGroup]="form" class="space-y-6">
 
-        <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm overflow-hidden">
+        <div class="meal-panel overflow-hidden">
             <div class="p-4 border-b border-border-default bg-canvas-subtle">
                 <h3 class="text-sm font-semibold text-fg-default m-0">Información General</h3>
             </div>
@@ -84,7 +84,7 @@
             }
         </section>
 
-        <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm overflow-hidden">
+        <div class="meal-panel overflow-hidden">
             <div class="p-4 border-b border-border-default bg-canvas-subtle flex justify-between items-center">
                 <h3 class="text-sm font-semibold text-fg-default m-0">Ingredientes</h3>
                 <button type="button" (click)="addIngredient()"
@@ -152,7 +152,7 @@
             </div>
         </div>
 
-        <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm overflow-hidden">
+        <div class="meal-panel overflow-hidden">
             <div class="p-4 border-b border-border-default bg-canvas-subtle flex justify-between items-center">
                 <h3 class="text-sm font-semibold text-fg-default m-0">Instrucciones de Preparación</h3>
                 <button type="button" (click)="addStep()"

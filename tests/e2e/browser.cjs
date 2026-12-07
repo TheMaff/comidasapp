@@ -8,7 +8,7 @@ const AUTH = 'http://127.0.0.1:9099';
 const FIRESTORE = 'http://127.0.0.1:8088/v1/projects/demo-comidasapp/databases/(default)/documents';
 const ROOT = resolve(__dirname,'../../dist/e2e');
 const PASSWORD = 'solo-para-el-emulador-2026';
-const TYPES = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+const TYPES = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 
 function server() {
     return createServer(async (req,res) => {
@@ -40,6 +40,7 @@ async function flow(browser, base) {
     await context.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1'
         ? route.continue() : route.abort());
     const page = await context.newPage();
+    page.setDefaultTimeout(12000);
     const runtimeErrors = [];
     page.on('pageerror',error=>runtimeErrors.push(error.message));
     page.on('console',message=>{
@@ -53,8 +54,19 @@ async function flow(browser, base) {
     await page.locator('#password').fill(PASSWORD);
     await page.locator('button[type=submit]').click();
     await page.waitForURL('**/dashboard');
-    await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Inicio',exact:true}).waitFor();
     await page.getByText('Acciones Rápidas',{exact:true}).waitFor();
+    const desktopNav = page.getByRole('navigation',{name:'Navegación principal'});
+    await desktopNav.getByRole('link',{name:'Inicio'}).waitFor();
+    assert.equal(await desktopNav.getByRole('link',{name:'Inicio'}).getAttribute('aria-current'),'page');
+    await page.getByRole('region',{name:'La mesa de hoy'}).waitFor();
+    const iconIsLocal = await page.evaluate(async () => {
+        const faces = await document.fonts.load('24px "Meal UI Icons"');
+        const canvas = document.createElement('canvas').getContext('2d');
+        canvas.font = '24px "Meal UI Icons"';
+        return faces.length === 1 && canvas.measureText('event_note').width === 24;
+    });
+    assert.ok(iconIsLocal, 'Los íconos deben funcionar sin Google Fonts');
 
     await page.goto(base+'/profile');
     await page.locator('input[formcontrolname="displayName"]').waitFor();
@@ -69,9 +81,9 @@ async function flow(browser, base) {
     await addRecipe();
     await page.getByText('Esta receta ya está en Mis recetas.').waitFor();
     await page.goto(base+'/dishes');
-    const recipe = page.getByRole('row',{name:/Garbanzos guisados/});
+    const recipe = page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:/Garbanzos guisados/});
     await recipe.waitFor();
-    assert.equal(await page.getByRole('row').count(),2);
+    assert.equal(await page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').count(),1);
     await recipe.getByRole('link',{name:'Editar'}).click();
     await page.getByPlaceholder('Ej: Lentejas con chorizo').waitFor();
     await page.getByRole('button',{name:'Guardar Receta'}).click();
@@ -145,7 +157,7 @@ async function flow(browser, base) {
     await expectAmount('Nuggets De Pollo','110 g');
     const shopping = page.url();
     await page.goto(base+'/dishes');
-    await page.getByRole('row',{name:/Fideos: boloñesa o nuggets/}).getByRole('link',{name:'Editar'}).click();
+    await page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:/Fideos: boloñesa o nuggets/}).getByRole('link',{name:'Editar'}).click();
     const ingredients = page.locator('[formarrayname="ingredients"]');
     await page.waitForFunction(() => Array.from(document.querySelectorAll(
         '[formarrayname="ingredients"] input[formcontrolname="name"]'
@@ -198,7 +210,7 @@ async function flow(browser, base) {
     // eats pasta and the existing four garbanzo servings remain.
     const groupOnion = async name => {
         await page.goto(base+'/dishes');
-        await page.getByRole('row',{name}).getByRole('link',{name:'Editar'}).click();
+        await page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:name}).getByRole('link',{name:'Editar'}).click();
         await page.waitForFunction(() => Array.from(document.querySelectorAll(
             '[formarrayname="ingredients"] input[formcontrolname="name"]'
         )).some(input => input.value === 'Cebolla'));
@@ -261,7 +273,7 @@ async function flow(browser, base) {
     await page.getByLabel('Variante de Dani',{exact:true}).waitFor();
     assert.equal(await nav.getByRole('link',{name:'Calendario'}).getAttribute('aria-current'),'page');
     await nav.getByRole('link',{name:'Recetas'}).click();
-    await page.getByRole('row',{name:/Fideos: boloñesa o nuggets/}).waitFor();
+    await page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:/Fideos: boloñesa o nuggets/}).waitFor();
     await nav.getByRole('link',{name:'Compras'}).click();
     const check = page.getByRole('checkbox',{name:'Marcar Cebolla',exact:true});
     await expectAmount('Cebolla','165 g');
@@ -272,11 +284,26 @@ async function flow(browser, base) {
     assert.ok(widths[1] <= widths[0] + 1, 'Compras no debe tener desplazamiento horizontal: '+widths);
     await nav.getByRole('link',{name:'Calendario'}).click();
     await mobileCalendar.getByRole('heading',{name:'Vista semanal'}).waitFor();
+    await nav.getByRole('link',{name:'Recetas'}).click();
+    await page.getByRole('list',{name:'Recetas',exact:true}).waitFor();
+    const recipeWidths = await page.locator('main').evaluate(el => [el.clientWidth,el.scrollWidth]);
+    assert.ok(recipeWidths[1] <= recipeWidths[0] + 1, 'Recetas no debe desbordar: '+recipeWidths);
+    await nav.getByRole('link',{name:'Calendario'}).click();
     const navBox = await nav.boundingBox();
     assert.ok(navBox && navBox.y + navBox.height <= 721, 'La navegación debe quedar dentro de la pantalla');
-    await page.setViewportSize({width:1280,height:720});
+    await page.setViewportSize({width:820,height:850});
+    await desktopNav.getByRole('link',{name:'Calendario'}).waitFor();
+    assert.equal(await desktopNav.getByRole('link',{name:'Calendario'}).getAttribute('aria-current'),'page');
+    await page.setViewportSize({width:1280,height:800});
     await page.getByRole('heading',{name:/Mes:/}).first().waitFor();
     assert.equal(await nav.isVisible(),false);
+    if (process.env.COMIDAS_DESKTOP_PREVIEW) {
+        await desktopNav.getByRole('link',{name:'Inicio'}).click();
+        await table.getByRole('heading',{name:'Fideos: boloñesa o nuggets',exact:true}).waitFor();
+        await page.getByText('Acciones Rápidas',{exact:true}).waitFor();
+        await table.locator('.mesa-dish-icon img').evaluate(img => img.decode());
+        await page.screenshot({path:process.env.COMIDAS_DESKTOP_PREVIEW});
+    }
 
     await page.setViewportSize({width:390,height:844});
     await page.goto(base+'/dishes/new');
@@ -292,7 +319,7 @@ async function flow(browser, base) {
     if (process.env.COMIDAS_ICON_HOME) await page.screenshot({path:process.env.COMIDAS_ICON_HOME});
 
     await nav.getByRole('link',{name:'Recetas'}).click();
-    const pastaRow = page.getByRole('row',{name:/Fideos: boloñesa o nuggets/});
+    const pastaRow = page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:/Fideos: boloñesa o nuggets/});
     await pastaRow.getByRole('link',{name:'Editar'}).click();
     await page.getByRole('button',{name:'Cambiar ícono',exact:true}).click();
     const picker = page.getByRole('group',{name:'Opciones de ícono'});
@@ -325,8 +352,10 @@ async function flow(browser, base) {
     await pastaRow.getByRole('button',{name:'Lo cociné',exact:true}).click();
     await pastaRow.getByText('Probada',{exact:true}).waitFor();
     assert.equal(await pastaRow.locator('img').evaluate(img=>getComputedStyle(img).filter),'none');
-    await recipesFilter.getByRole('button',{name:'Probadas (1)',exact:true}).click();
-    assert.equal(await page.getByRole('row',{name:/Garbanzos guisados/}).count(),0);
+    const triedFilter = recipesFilter.getByRole('button',{name:'Probadas (1)',exact:true});
+    await triedFilter.click();
+    assert.equal(await triedFilter.evaluate(button => getComputedStyle(button).backgroundColor), 'rgb(53, 74, 53)');
+    assert.equal(await page.getByRole('list',{name:'Recetas',exact:true}).getByRole('listitem').filter({hasText:/Garbanzos guisados/}).count(),0);
     await pastaRow.getByRole('button',{name:'Nota de cocina',exact:true}).click();
     const noteDialog = page.getByRole('dialog',{name:'Nota para la próxima'});
     await noteDialog.getByLabel('Tu nota (opcional)',{exact:true}).fill('Hacer el doble de boloñesa.');
@@ -343,6 +372,7 @@ async function flow(browser, base) {
     await pastaRow.getByText('Salvó la semana',{exact:true}).waitFor();
     if (process.env.COMIDAS_PROBADAS_PREVIEW) {
         await pastaRow.locator('img').evaluate(img => img.decode());
+        await page.locator('mat-snack-bar-container').waitFor({state:'hidden'});
         await page.screenshot({path:process.env.COMIDAS_PROBADAS_PREVIEW});
     }
     assert.deepEqual(runtimeErrors,[]);

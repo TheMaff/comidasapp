@@ -1,17 +1,20 @@
-/**********************************************
- * Estilos globales
- **********************************************/
+@use 'design-tokens';
+@use 'material-theme';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
- html,
+html,
 body {
   height: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--meal-page);
+  color: var(--meal-ink);
+  font-family: var(--meal-font);
 }
 
 .mat-mdc-form-field {
@@ -24,8 +27,39 @@ body {
   overflow: visible;
 }
 
-.mat-typography h3{
-  // margin-bottom: 0 !important;
+/* Shared surfaces, headings and focus treatment, including native controls. */
+.meal-panel {
+  background: var(--meal-surface);
+  border: 1px solid var(--meal-line);
+  border-radius: var(--meal-radius);
+  box-shadow: var(--meal-shadow);
+}
+.meal-title {
+  color: var(--meal-ink);
+  font-family: var(--meal-display);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.meal-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .35rem .75rem;
+  border: 1px solid var(--meal-line);
+  border-radius: var(--meal-radius-small);
+  background: var(--meal-surface);
+  color: var(--meal-olive);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.meal-control:not(:disabled, [aria-pressed='true']):hover { background: var(--meal-olive-soft); }
+.meal-control[aria-pressed='true'] { background: var(--meal-olive); color: var(--meal-surface); border-color: var(--meal-olive); }
+.meal-control:disabled { opacity: .6; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--meal-focus);
+  outline-offset: 2px;
 }
 
 .snackbar-error {
@@ -88,22 +122,41 @@ body {
 }
 
 @media print {
-
-  // Ocultar sidebar, header, etc.
-  app-shell mat-sidenav,
-  app-shell mat-toolbar {
-    display: none !important;
-  }
-
-  // Resetear márgenes
-  .mat-drawer-content {
-    margin-left: 0 !important;
-    padding: 0 !important;
-  }
-
-  // Asegurar colores de fondo
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+.meal-input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--meal-line);
+  border-radius: var(--meal-radius-small);
+  background: var(--meal-surface);
+  color: var(--meal-ink);
+}
+input[type='checkbox'] { accent-color: var(--meal-olive); }
+
+@font-face {
+  font-family: 'Meal UI Icons';
+  src: url('./ui-icons/material-icons-subset.woff2') format('woff2');
+  font-display: block;
+}
+.material-icons {
+  display: inline-block;
+  font: normal 24px/1 'Meal UI Icons';
+  letter-spacing: normal;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+}
+
+@media screen and (max-width: 767.98px) {
+  .cdk-overlay-pane .mat-mdc-snack-bar-container {
+    margin-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }

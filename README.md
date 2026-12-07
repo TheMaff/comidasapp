@@ -280,3 +280,7 @@ En **Mis recetas → Todas**, marca **Lo cociné** para añadir esa receta a
 La **Nota de cocina** es opcional y se puede cambiar, igual que la etiqueta
 **Salvó la semana**. Son registros privados de tu cuenta: no hay puntos,
 rachas ni evaluaciones de lo que comes.
+
+### Estilos de interfaz
+
+La paleta, tipografías y medidas compartidas están en `src/_design-tokens.scss`. Tailwind consume esos tokens y `src/_material-theme.scss` incluye solo los temas de Material que se usan. Reutiliza `meal-panel`, `meal-title`, `meal-control` y `meal-input`; conserva en cada componente solo el diseño específico de su pantalla. La navegación usa los mismos enlaces e íconos en móvil y escritorio. Los íconos se sirven desde el proyecto y no requieren un CDN.

@@ -2,7 +2,7 @@
 
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h2 class="text-2xl font-semibold text-fg-default">Perfil y Familia</h2>
+            <h2 class="meal-title text-2xl font-semibold text-fg-default">Perfil y Familia</h2>
             <p class="text-sm text-fg-muted">Gestiona los integrantes y sus preferencias nutricionales.</p>
         </div>
         <button (click)="save()" [disabled]="form.invalid || saving() || loading() || !!loadError()"
@@ -24,7 +24,7 @@
     }
     <form *ngIf="!loading() && !loadError()" [formGroup]="form">
 
-        <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm mb-6">
+        <div class="meal-panel overflow-hidden mb-6">
             <div class="p-4 border-b border-border-default bg-canvas-subtle">
                 <h3 class="text-sm font-semibold text-fg-default m-0">Información General</h3>
             </div>
@@ -42,7 +42,7 @@
             </div>
         </div>
 
-        <div class="border border-border-default rounded-md overflow-hidden bg-white shadow-sm">
+        <div class="meal-panel overflow-hidden">
             <div class="p-4 border-b border-border-default bg-canvas-subtle flex justify-between items-center">
                 <h3 class="text-sm font-semibold text-fg-default m-0">Integrantes ({{ members.controls.length }})</h3>
                 <button type="button" (click)="addMember()"
