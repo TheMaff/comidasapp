@@ -1,0 +1,6 @@
+# Let Angular handle deep links while leaving existing assets untouched.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
